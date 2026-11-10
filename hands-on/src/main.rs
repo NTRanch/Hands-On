@@ -20,9 +20,6 @@
 
 #![forbid(unsafe_code)]
 
-mod feedback;
-mod level;
-
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
@@ -30,8 +27,10 @@ use milking_core::affordance::Action;
 use milking_core::authoring::{Easing, Keyform, Track};
 use milking_core::sim::{Config, Hand, InputEvent, SensitivityProfile};
 
-use feedback::FeedbackEngine;
-use level::{Level, MilkingLevel, Track as LevelTrack, playroom_levels, registry, study_levels};
+use hands_on::feedback::FeedbackEngine;
+use hands_on::level::{
+    Level, MilkingLevel, Track as LevelTrack, playroom_levels, registry, study_levels,
+};
 
 fn print_menu() {
     println!("=== hands-on — learn the systems by playing them ===");

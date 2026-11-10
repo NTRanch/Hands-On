@@ -1,0 +1,2 @@
+First Android build: Level 1 (First Touch) and the Loop Studio are playable
+with touch. Later curriculum levels arrive in future updates.

@@ -1,0 +1,38 @@
+Hands-On is a small teaching game about learning a partner's body the way you
+would learn an instrument: by listening, timing, and adjusting. You practise on
+Betsy, a patient and entirely fictional practise partner rendered as an abstract
+instrument panel of gauges — never a picture of a person. Squeeze on the beat
+of a moving pulse, read three live dials (Depth, Angle, Throb), fill her gauge
+without crossing her line, and learn the one rule the whole game is built
+around: stop means stop, instantly, every time, and the lesson keeps going.
+
+LEVEL 1 — FIRST TOUCH
+Meet Betsy and learn the squeeze. A practise squeeze, a first rhythm window,
+and a gentle finish inside her threshold.
+
+THE LOOP STUDIO (LEVEL 16)
+Design your own practise loop: set her starting charge, how fast she gains,
+and where her line sits — then close the loop mathematically with a twin-bake
+consistency check and watch your settings play out on her gauges. A level about
+the pleasure of a system you understand well enough to tune.
+
+THE FULL CURRICULUM (17 LEVELS)
+First Touch, Reading Her, The Long Session, Consent Is a Mechanic, Positions,
+Two Hands, Her Voice, Rhythm Changes, Endurance, Teaching a Friend, Aftercare,
+The Quiet Room, Reading Silence, The Exam, and the Loop Studio. Later levels
+arrive in future updates; this build contains Level 1 and the Loop Studio.
+
+THE RULES THE GAME TEACHES BY
+- Green window: squeeze while the pulse sits inside the marker band.
+- Red line: her gauge must never cross her threshold. Crossing it stops play
+  at once — no score, no punishment, just the lesson.
+- Finish inside the band: end the session above the finish line and below her
+  threshold to complete the level.
+
+A note on hardware: the full game is designed to pair with an optional
+vibration device so a partner's real device can mirror Betsy's gauge. Hardware
+pairing is not part of this build; on this build every level is fully playable
+with touch alone, and nothing about play is gated on a device.
+
+Free and open source (BSD-2-Clause). No accounts, no ads, no tracking, no
+network access.

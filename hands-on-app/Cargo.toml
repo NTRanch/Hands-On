@@ -1,0 +1,24 @@
+[package]
+name = "hands-on-app"
+version = "0.1.0"
+edition = "2024"
+description = "hands-on-app: the touch-first egui front-end for Hands-On (IDEA-0093). Renders the playable levels (P1 First Milking, the P4 Loop Studio slice) from the platform-free milking-core simulation; the TUI in ../hands-on stays the desktop terminal front-end. Targets desktop and Android from the same crate."
+license = "BSD-2-Clause"
+
+# cdylib so the Android build can load the crate as the
+# NativeActivity library; rlib so the desktop binary and the
+# tests link it the ordinary way.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+eframe = "0.32"
+hands-on = { path = "../hands-on" }
+milking-core = { path = "../milking-core" }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = "0.6"
+
+# Screenshot export for store metadata (desktop runs only).
+[target.'cfg(not(target_os = "android"))'.dependencies]
+image = "0.25"
