@@ -1,0 +1,12 @@
+[package]
+name = "hands-on-tui"
+version = "0.1.0"
+edition = "2024"
+description = "hands-on-tui: ratatui front end for Hands-On (fleet TUI programme D-1562, rung 1). A facade over the hands-on library/engine — the same calls the line-mode bin makes — with pure panels, a full-screen mode, and a non-TTY line mode sharing one execute path. The existing line-mode bin is untouched; front ends multiply, the engine does not fork."
+license = "BSD-2-Clause"
+
+[dependencies]
+hands-on = { path = "../hands-on" }
+milking-core = { path = "../milking-core" }
+ratatui = "0.29"
+crossterm = "0.29"
