@@ -439,7 +439,7 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
                 profile: ines_profile(),
                 lane: StyleLane::HouseCel,
             },
-            built: false,
+            built: true,
         },
     ]
 }
@@ -628,6 +628,7 @@ mod tests {
                 (Track::Playroom, 6),
                 (Track::Playroom, 7),
                 (Track::Playroom, 8),
+                (Track::Playroom, 9),
             ]
         );
     }

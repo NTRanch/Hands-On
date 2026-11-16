@@ -18,6 +18,7 @@ use milking_core::sim::{Config, Hand, InputEvent};
 use crate::bake::SpriteBake;
 use crate::beat::BeatSync;
 use crate::border::FormatBorder;
+use crate::dimension::ThirdDimension;
 use crate::feedback::FeedbackEngine;
 use crate::funscript::FunscriptTimeline;
 use crate::level::{HostGirl, LevelDescriptor, Track};
@@ -73,6 +74,7 @@ pub fn open_exercise(track: Track, id: u8) -> Option<Box<dyn Exercise>> {
         (Track::Playroom, 6) => Some(Box::new(FormatBorder::new())),
         (Track::Playroom, 7) => Some(Box::new(SpriteBake::new())),
         (Track::Playroom, 8) => Some(Box::new(FunscriptTimeline::new())),
+        (Track::Playroom, 9) => Some(Box::new(ThirdDimension::new())),
         _ => None,
     }
 }
@@ -210,6 +212,7 @@ mod tests {
             (LevelTrack::Playroom, 6),
             (LevelTrack::Playroom, 7),
             (LevelTrack::Playroom, 8),
+            (LevelTrack::Playroom, 9),
         ] {
             let mut ex = open_exercise(track, id).expect("built level opens");
             assert!(!ex.passed(), "P{id} must not start passed");
@@ -221,7 +224,6 @@ mod tests {
 
     #[test]
     fn unbuilt_levels_do_not_open() {
-        assert!(open_exercise(LevelTrack::Playroom, 9).is_none());
         assert!(open_exercise(LevelTrack::Study, 1).is_none());
     }
 }

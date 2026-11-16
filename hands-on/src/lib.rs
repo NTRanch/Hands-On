@@ -16,6 +16,7 @@
 pub mod bake;
 pub mod beat;
 pub mod border;
+pub mod dimension;
 pub mod exercise;
 pub mod feedback;
 pub mod funscript;

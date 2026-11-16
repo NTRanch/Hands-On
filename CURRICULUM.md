@@ -8,13 +8,14 @@ deterministic tick as your inputs. Learn the system by playing
 it; then go read the Rust module it twins, and you will already
 know what the module *does* because you have felt its numbers.
 
-**Build status: Levels P1–P8 are built and playable. The
-framework (level registry + feedback engine) is built. The
-menu carries two tracks — the **Playroom** (P1–P9: play
-levels + the deterministic-animation levels in one sequence;
-P9 designed) and **the Study** (Rust mastery; all eight
-Lessons designed). Everything marked "designed" in this
-document is not built.**
+**Build status: Levels P1–P9 are built and playable — the
+Playroom is complete. The framework (level registry +
+feedback engine) is built. The menu carries two tracks —
+the **Playroom** (P1–P9: play levels + the
+deterministic-animation levels in one sequence) and **the
+Study** (Rust mastery; all eight Lessons designed).
+Everything marked "designed" in this document is not
+built.**
 
 **The cast of record is `CAST.md`** — one record per level (identity, palette, kink, sensitivity profile, and the Evaluation block the Owner rules on by playing); this curriculum owns the systems, CAST.md owns the girls.
 
@@ -322,7 +323,7 @@ a contract, exactly like the parameters it renders.
   clamp reported; ceiling 20 is wire-lawful but brief-broken,
   and Noor says so.
 
-### P9 — The Third Dimension · host Mireille · **DESIGNED ONLY**
+### P9 — The Third Dimension · host Ines · **BUILT (codified exercise)**
 - **Source system:** Lumen's GLB/3D emitter.
 - **Exercise (codified; no engine work in this pass):** GLB
   export and the renders-of-the-3D route (the estate's ruled
@@ -330,6 +331,12 @@ a contract, exactly like the parameters it renders.
   must twin-run byte-identical. In 3D the style lanes become
   material/shading specs — House Cel is a toon-shading contract,
   and the eye rule survives as geometry + texture, not pixels.
+  **Built as designed:** `dimension.rs` codifies the exercise —
+  the GLB export record, the toon contract (toon shading,
+  3 bands, geometry outline, heart-pupil geometry, natural
+  iris texture; every breach refused typed and named), and
+  the five-angle twin-run manifest gate. The GLB/render
+  engine itself remains lumen's lane, flagged at delivery.
 
 ## Track 2 — The Study (Rust mastery, codified — designed, not built)
 
