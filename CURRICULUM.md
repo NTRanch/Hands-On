@@ -8,14 +8,13 @@ deterministic tick as your inputs. Learn the system by playing
 it; then go read the Rust module it twins, and you will already
 know what the module *does* because you have felt its numbers.
 
-**Build status: Levels P1, P2 and P3 are built and playable,
-and the P4 Loop Studio slice is playable. The framework (level
-registry + feedback engine) is built. The menu carries two
-tracks — the **Playroom** (P1–P9: play levels + the
-deterministic-animation levels in one sequence; P5–P9
-designed) and **the Study** (Rust mastery; all eight Lessons
-designed). Everything marked "designed" in this document is
-not built.**
+**Build status: Levels P1–P4 are built and playable. The
+framework (level registry + feedback engine) is built. The
+menu carries two tracks — the **Playroom** (P1–P9: play
+levels + the deterministic-animation levels in one sequence;
+P5–P9 designed) and **the Study** (Rust mastery; all eight
+Lessons designed). Everything marked "designed" in this
+document is not built.**
 
 **The cast of record is `CAST.md`** — one record per level (identity, palette, kink, sensitivity profile, and the Evaluation block the Owner rules on by playing); this curriculum owns the systems, CAST.md owns the girls.
 
@@ -232,7 +231,7 @@ a contract, exactly like the parameters it renders.
 - **Twins:** Bevy schedules/queries/change detection;
   `torogao-engine`'s fixed-step evaluation order.
 
-### P4 — Loop Studio · host Mireille · **PLAYABLE SLICE (on Betsy)**
+### P4 — Loop Studio · host Mireille · **BUILT**
 - **Source system:** Torogao animation authoring — keyform
   tracks, loop closure, the bake.
 - **Exercise:** author a keyform loop (Studio Mode grown up),
@@ -240,6 +239,11 @@ a contract, exactly like the parameters it renders.
   `betsy-loop-a1` is shown; the frame table prints as it bakes;
   two hashes must match and closure must hold. The playable
   slice runs on Betsy; Mireille hosts the level's full design.
+  **Built in full:** the slice's gate (closure + twin-run) is
+  brief 1 of three in Mireille's studio — brief 2 calls the
+  tempo (Smooth, 800 ms, tempo score ≥ 90), brief 3 demands
+  the high peak (EaseInOut, 1200 ms, baked peak ≥ 0.8) — and
+  one shared `evaluate()` judges both shells.
 - **Success → host:** a loop that closes and twin-runs
   identical plays on her seamlessly, forever — the hash match
   *is* the stimulation event.

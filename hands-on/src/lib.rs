@@ -18,3 +18,4 @@ pub mod exercise;
 pub mod feedback;
 pub mod level;
 pub mod stage;
+pub mod studio;

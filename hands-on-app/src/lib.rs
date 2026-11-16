@@ -39,6 +39,7 @@ use hands_on::feedback::FeedbackEngine;
 use hands_on::level::{
     Level, MilkingLevel, Track as LevelTrack, playroom_levels, registry, study_levels,
 };
+use hands_on::studio::{BRIEFS, evaluate};
 
 /// Which screen is showing.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -92,17 +93,6 @@ fn style_line(lane: hands_on::level::StyleLane, expression: Expression) -> &'sta
     }
 }
 
-/// FNV-1a 64-bit — the same tiny deterministic hash the TUI's
-/// Loop Studio gate compares twin bakes with.
-fn fnv1a(bytes: &[u8]) -> u64 {
-    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in bytes {
-        hash ^= u64::from(*b);
-        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
-    }
-    hash
-}
-
 /// One editable keyform row in the Loop Studio.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct KeyformDraft {
@@ -120,23 +110,41 @@ struct StudioState {
     easing: Easing,
     /// Editable keyform rows.
     keyforms: Vec<KeyformDraft>,
+    /// The brief currently on the desk (0-based; Mireille sets
+    /// three, in order).
+    brief_idx: usize,
+    /// All three briefs have passed.
+    complete: bool,
     /// Last gate evaluation, if the player ran it.
     gate: Option<StudioGate>,
 }
 
-/// The outcome of one Loop Studio gate run.
+/// The outcome of one Loop Studio gate run: the shared
+/// [`evaluate`] verdict against the current brief, kept whole.
 struct StudioGate {
+    /// Which brief was judged (0-based).
+    brief: usize,
+    /// The brief's name.
+    brief_name: &'static str,
     /// Loop closure held.
     closure_ok: bool,
     /// Closure detail (error text when open).
     closure_note: String,
-    /// Tempo score vs the 1000 ms ideal cycle.
+    /// Tempo score against the brief's called cycle.
     tempo_score: f64,
+    /// The easing matched the brief's call.
+    easing_ok: bool,
+    /// The highest value in the baked table.
+    peak: f64,
+    /// The peak met the brief's floor, when it sets one.
+    peak_ok: bool,
+    /// The tempo met the brief's floor, when it sets one.
+    tempo_ok: bool,
     /// Twin-run bake hashes.
     hash_a: u64,
     /// Twin-run bake hashes.
     hash_b: u64,
-    /// Gate verdict: closure AND byte-identical twin bakes.
+    /// Gate verdict against the brief.
     passed: bool,
     /// Baked frame count at the 10 ms step.
     frames: usize,
@@ -159,6 +167,8 @@ impl StudioState {
                     value: 0.0,
                 },
             ],
+            brief_idx: 0,
+            complete: false,
             gate: None,
         }
     }
@@ -177,8 +187,12 @@ impl StudioState {
             .map_err(|e| format!("track rejected: {e:?}"))
     }
 
-    /// The P4 pass gate, mechanically (SPEC §6.5): closure AND
-    /// a twin-run bake that comes out byte-identical.
+    /// The P4 pass gate, mechanically (SPEC §6.5): the shared
+    /// judge ([`hands_on::studio::evaluate`]) against the
+    /// brief on the desk — closure, a byte-identical twin-run
+    /// bake, and the brief's own calls (easing, tempo, peak).
+    /// A pass advances the brief; three passes complete the
+    /// level.
     fn run_gate(&mut self) {
         self.gate = None;
         let track = match self.track() {
@@ -189,22 +203,28 @@ impl StudioState {
             Ok(()) => (true, "end value == start value".to_string()),
             Err(e) => (false, format!("{e:?}")),
         };
-        let bake_bytes = |t: &Track| -> Option<Vec<u8>> {
-            t.bake(10)
-                .ok()
-                .map(|table| table.iter().flat_map(|v| v.to_le_bytes()).collect())
-        };
-        if let (Some(a), Some(b)) = (bake_bytes(&track), bake_bytes(&track)) {
-            let frames = track.bake(10).map(|t| t.len()).unwrap_or(0);
-            self.gate = Some(StudioGate {
-                closure_ok,
-                closure_note,
-                tempo_score: track.tempo_score(1000),
-                hash_a: fnv1a(&a),
-                hash_b: fnv1a(&b),
-                passed: closure_ok && a == b,
-                frames,
-            });
+        let brief_idx = self.brief_idx.min(BRIEFS.len() - 1);
+        let ev = evaluate(&track, &BRIEFS[brief_idx]);
+        self.gate = Some(StudioGate {
+            brief: brief_idx,
+            brief_name: BRIEFS[brief_idx].name,
+            closure_ok,
+            closure_note,
+            tempo_score: ev.tempo,
+            easing_ok: ev.easing_ok,
+            peak: ev.peak,
+            peak_ok: ev.peak_ok,
+            tempo_ok: ev.tempo_ok,
+            hash_a: ev.hash_a,
+            hash_b: ev.hash_b,
+            passed: ev.passed,
+            frames: ev.frames,
+        });
+        if ev.passed {
+            self.brief_idx += 1;
+            if self.brief_idx >= BRIEFS.len() {
+                self.complete = true;
+            }
         }
     }
 }
@@ -550,13 +570,36 @@ impl HandsOnApp {
     }
 
     fn p4_ui(&mut self, ui: &mut egui::Ui) {
-        self.header(ui, "P4 — Loop Studio (slice)");
+        self.header(ui, "P4 — Loop Studio");
         ui.label(
-            "Author a keyform loop for the squeeze parameter. The gate is \
-             mechanical: the loop must CLOSE (end value == start value) and \
-             a twin-run bake from the named seed must come out byte-identical.",
+            "Author a keyform loop for the squeeze parameter. Mireille sets \
+             three briefs, in order; every loop must CLOSE (end value == \
+             start value), twin-bake byte-identical from the named seed, \
+             and meet the brief's own call — easing, tempo, peak.",
         );
-        ui.weak("seed: betsy-loop-a1 · host: Mireille (this slice runs on Betsy)");
+        ui.weak(format!(
+            "seed: betsy-loop-a1 · host: Mireille · briefs passed: {}/3",
+            self.studio.brief_idx.min(3)
+        ));
+        let brief = &BRIEFS[self.studio.brief_idx.min(BRIEFS.len() - 1)];
+        let mut brief_line = format!(
+            "brief {} of 3: {}",
+            self.studio.brief_idx.min(2) + 1,
+            brief.name
+        );
+        if let Some(e) = brief.easing {
+            brief_line.push_str(&format!(" · easing {e:?}"));
+        }
+        if let Some(c) = brief.cycle_ms {
+            brief_line.push_str(&format!(" · cycle {c} ms"));
+        }
+        if let Some(t) = brief.min_tempo {
+            brief_line.push_str(&format!(" · tempo ≥ {t:.0}"));
+        }
+        if let Some(p) = brief.min_peak {
+            brief_line.push_str(&format!(" · peak ≥ {p:.1}"));
+        }
+        ui.label(brief_line);
         ui.add_space(6.0);
 
         ui.horizontal(|ui| {
@@ -683,6 +726,7 @@ impl HandsOnApp {
             self.studio.run_gate();
         }
         if let Some(g) = &self.studio.gate {
+            ui.label(format!("brief judged: {} ({})", g.brief + 1, g.brief_name));
             ui.label(format!(
                 "closure: {} ({})",
                 if g.closure_ok { "PASS" } else { "FAIL" },
@@ -696,18 +740,28 @@ impl HandsOnApp {
                 g.hash_a == g.hash_b
             ));
             ui.label(format!(
-                "gate tempo score vs the 1000 ms ideal cycle: {:.0}/100",
-                g.tempo_score
+                "easing: {} · tempo score against the brief's call: {:.0}/100 ({}) · baked peak: {:.2} ({})",
+                if g.easing_ok { "as called" } else { "WRONG EASING" },
+                g.tempo_score,
+                if g.tempo_ok { "PASS" } else { "FAIL" },
+                g.peak,
+                if g.peak_ok { "PASS" } else { "FAIL" }
             ));
             if g.passed {
                 ui.colored_label(
                     egui::Color32::from_rgb(0x7d, 0xe0, 0x8a),
-                    "GATE: PASS — Betsy runs your loop seamlessly, identically, twice.",
+                    "GATE: PASS — Mireille runs your loop seamlessly, identically, twice.",
                 );
+                if self.studio.complete {
+                    ui.colored_label(
+                        egui::Color32::from_rgb(0x7d, 0xe0, 0x8a),
+                        "ALL THREE BRIEFS PASS — the studio is yours.",
+                    );
+                }
             } else {
                 ui.colored_label(
                     egui::Color32::from_rgb(0xff, 0x3b, 0x30),
-                    "GATE: FAIL — the loop does not close (a loop that does not close cannot loop seamlessly in an engine).",
+                    "GATE: FAIL — the brief is not met (a loop that does not close cannot loop seamlessly in an engine).",
                 );
             }
         }

@@ -19,6 +19,7 @@ use crate::beat::BeatSync;
 use crate::feedback::FeedbackEngine;
 use crate::level::{HostGirl, LevelDescriptor, Track};
 use crate::stage::StageSystems;
+use crate::studio::LoopStudio;
 
 /// One verb a shell may offer for an exercise: the TUI parses
 /// it from a line, the app renders it as a button.
@@ -63,8 +64,23 @@ pub fn open_exercise(track: Track, id: u8) -> Option<Box<dyn Exercise>> {
     match (track, id) {
         (Track::Playroom, 2) => Some(Box::new(BeatSync::new())),
         (Track::Playroom, 3) => Some(Box::new(StageSystems::new())),
+        (Track::Playroom, 4) => Some(Box::new(LoopStudio::new())),
         _ => None,
     }
+}
+
+/// FNV-1a 64-bit over a byte slice — tiny, deterministic,
+/// dependency-free. The bake gates (P4's twin-run here, P7's
+/// baked artifact) compare these over frame tables: same
+/// bytes in, same hash out, on every machine.
+#[must_use]
+pub fn fnv1a(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in bytes {
+        hash ^= u64::from(*b);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    hash
 }
 
 /// The feeder: exercise outcomes in, host stimulation out.
@@ -178,7 +194,11 @@ mod tests {
     fn every_opened_exercise_solves_to_a_pass() {
         // The registry-wide gate: any level the shells can open
         // must be passable by playing it as designed.
-        for (track, id) in [(LevelTrack::Playroom, 2), (LevelTrack::Playroom, 3)] {
+        for (track, id) in [
+            (LevelTrack::Playroom, 2),
+            (LevelTrack::Playroom, 3),
+            (LevelTrack::Playroom, 4),
+        ] {
             let mut ex = open_exercise(track, id).expect("built level opens");
             assert!(!ex.passed(), "P{id} must not start passed");
             let transcript = ex.solve();
