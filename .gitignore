@@ -7,3 +7,4 @@ book/dist/
 # Python scratch from the trial tooling
 __pycache__/
 *.pyc
+.bacon-locations

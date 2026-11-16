@@ -10,6 +10,10 @@
 //!
 //! ```text
 //! hands-on --demo        scripted session, prints state, exits
+//! hands-on --menu-anim   Betsy's animated menu panel at two
+//!                        pinned ticks (the DP-3 capture pair)
+//! hands-on --menu-perf   menu animation cost read (eval,
+//!                        compose, atlas residency)
 //! printf '1\nf\nj\nq\n' | hands-on
 //! ```
 //!
@@ -32,8 +36,17 @@ use hands_on::feedback::FeedbackEngine;
 use hands_on::level::{
     Level, MilkingLevel, Track as LevelTrack, playroom_levels, registry, study_levels,
 };
+use hands_on::menuart::BetsyPanel;
 
-fn print_menu() {
+/// The menu's animation tick at a wall-clock anchor: elapsed
+/// time folded into codeanim ticks (240 Hz), the same rule
+/// the level loops fold by. Her pose at a menu print is a
+/// pure function of this tick.
+fn menu_tick(anchor: Instant) -> u64 {
+    (anchor.elapsed().as_millis() as u64).saturating_mul(hands_on::codeanim::TICK_HZ) / 1000
+}
+
+fn print_menu(tick: u64, panel: Option<&BetsyPanel>) {
     println!("=== hands-on — learn the systems by playing them ===");
     println!("-- The Playroom (game systems + deterministic animation, taught by playing) --");
     for l in playroom_levels() {
@@ -45,6 +58,19 @@ fn print_menu() {
             l.host.name,
             l.source_system
         );
+        // DP-3 parity pilot: Betsy's animated presence rides
+        // her menu entry — the same part set and idle table
+        // the app stage evaluates, half-blocked for the
+        // terminal. Other rows are unchanged in the pilot.
+        if l.id == 1 {
+            match panel {
+                Some(panel) => {
+                    println!("    — Betsy, live on the menu stage (codeanim pilot) —");
+                    print!("{}", panel.render(tick));
+                }
+                None => println!("    (menu art unavailable — see --menu-anim)"),
+            }
+        }
     }
     println!("-- The Study (Rust mastery lessons) --");
     for l in study_levels() {
@@ -250,7 +276,8 @@ fn play_exercise(
 /// a studio closure check, and a final state print.
 fn demo() {
     let cfg = Config::default();
-    print_menu();
+    let panel = BetsyPanel::load().ok();
+    print_menu(0, panel.as_ref());
     let level = MilkingLevel::new();
     let mut engine = FeedbackEngine::new(level.descriptor().host, cfg);
     // Betsy on a livelier dial for a compact demo.
@@ -292,14 +319,92 @@ fn demo() {
     }
 }
 
+/// The DP-3 capture pair: Betsy's menu panel at two pinned
+/// ticks — 40 (eyes open, breath rising) and 352 (mid-blink,
+/// tail swung) — so the idle's movement is provable from
+/// scriptable output, in this shell's line-buffered idiom.
+fn menu_anim() {
+    let panel = match BetsyPanel::load() {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("menu art failed to load: {e}");
+            std::process::exit(1);
+        }
+    };
+    for tick in [40_u64, 352] {
+        println!("--- Betsy menu panel @ tick {tick} ---");
+        print!("{}", panel.render(tick));
+    }
+}
+
+/// The menu animation cost read (E1 performance gate):
+/// evaluator cost, full-frame compose cost, panel render
+/// cost, and the atlas's texture residency against the
+/// 32 MB Android cap.
+fn menu_perf() {
+    use hands_on::menuart;
+    let t0 = Instant::now();
+    let atlas = match menuart::betsy_atlas() {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("menu art failed to load: {e}");
+            std::process::exit(1);
+        }
+    };
+    let atlas_ms = t0.elapsed().as_secs_f64() * 1000.0;
+    println!(
+        "atlas: {}x{} built in {atlas_ms:.1} ms · residency {} bytes (cap {})",
+        atlas.image.width(),
+        atlas.image.height(),
+        atlas.residency_bytes(),
+        menuart::RESIDENCY_CAP_BYTES
+    );
+    let t0 = Instant::now();
+    let mut acc = 0.0;
+    for i in 0..10_000_u64 {
+        acc += std::hint::black_box(menuart::betsy_idle(i, None, 1.0)).poses[3]
+            .affine
+            .b;
+    }
+    let eval_us = t0.elapsed().as_secs_f64() * 1e6 / 10_000.0;
+    println!("evaluate betsy_idle: {eval_us:.2} us/eval (checksum {acc:.4})");
+    let spec = menuart::betsy_idle(90, None, 1.0);
+    let t0 = Instant::now();
+    let mut bytes = 0_usize;
+    for _ in 0..20 {
+        bytes += std::hint::black_box(menuart::compose(&atlas, &spec))
+            .as_raw()
+            .len();
+    }
+    let compose_ms = t0.elapsed().as_secs_f64() * 1000.0 / 20.0;
+    println!("compose full stage frame: {compose_ms:.2} ms/frame ({bytes} bytes out)");
+    let panel = BetsyPanel::load().expect("panel loads after atlas");
+    let t0 = Instant::now();
+    for i in 0..20_u64 {
+        std::hint::black_box(panel.render(i * 15));
+    }
+    let panel_ms = t0.elapsed().as_secs_f64() * 1000.0 / 20.0;
+    println!("tui panel render: {panel_ms:.2} ms/frame");
+}
+
 fn main() {
     if std::env::args().any(|a| a == "--demo") {
         demo();
         return;
     }
+    if std::env::args().any(|a| a == "--menu-anim") {
+        menu_anim();
+        return;
+    }
+    if std::env::args().any(|a| a == "--menu-perf") {
+        menu_perf();
+        return;
+    }
+    let panel = BetsyPanel::load().ok();
+    let menu_anchor = Instant::now();
     let stdin = std::io::stdin();
     let mut lines = stdin.lock().lines();
-    print_menu();
+    print_menu(menu_tick(menu_anchor), panel.as_ref());
     while let Some(Ok(line)) = lines.next() {
         match line.trim() {
             "q" => break,
@@ -317,7 +422,7 @@ fn main() {
                         }
                     }
                 }
-                print_menu();
+                print_menu(menu_tick(menu_anchor), panel.as_ref());
             }
             lesson if lesson.starts_with(['S', 's']) => {
                 let id: u8 = lesson[1..].parse().unwrap_or(0);
@@ -337,13 +442,13 @@ fn main() {
                         }
                     }
                 }
-                print_menu();
+                print_menu(menu_tick(menu_anchor), panel.as_ref());
             }
             "" => {}
             other => println!("unknown selection: {other}"),
         }
         if line.trim() == "1" {
-            print_menu();
+            print_menu(menu_tick(menu_anchor), panel.as_ref());
         }
     }
 }

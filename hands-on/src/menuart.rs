@@ -71,15 +71,44 @@ const FACE_HEARTS: usize = 19;
 
 /// Every layer of the stage figure, in draw order.
 pub const BETSY_STAGE_LAYERS: [usize; 20] = [
-    SKY, BG, REAR_BODY, REAR_TAIL, BUCKET, FRONT_OUTFIT, CHEST, HAND_L, HAND_R, HEAD_BASE,
-    HEAD_HAIR, FACE_BLUSH, FACE_EYES_OPEN, FACE_EYES_HALF, FACE_EYES_UP, FACE_EYES_MELT,
-    FACE_SPARKLES, FACE_MOUTH_SMILE, FACE_MOUTH_OPEN, FACE_HEARTS,
+    SKY,
+    BG,
+    REAR_BODY,
+    REAR_TAIL,
+    BUCKET,
+    FRONT_OUTFIT,
+    CHEST,
+    HAND_L,
+    HAND_R,
+    HEAD_BASE,
+    HEAD_HAIR,
+    FACE_BLUSH,
+    FACE_EYES_OPEN,
+    FACE_EYES_HALF,
+    FACE_EYES_UP,
+    FACE_EYES_MELT,
+    FACE_SPARKLES,
+    FACE_MOUTH_SMILE,
+    FACE_MOUTH_OPEN,
+    FACE_HEARTS,
 ];
 /// The bust's layers: backdrop, shoulders, and the head stack.
 pub const BETSY_BUST_LAYERS: &[usize] = &[
-    SKY, BG, FRONT_OUTFIT, CHEST, HEAD_BASE, HEAD_HAIR, FACE_BLUSH, FACE_EYES_OPEN,
-    FACE_EYES_HALF, FACE_EYES_UP, FACE_EYES_MELT, FACE_SPARKLES, FACE_MOUTH_SMILE,
-    FACE_MOUTH_OPEN, FACE_HEARTS,
+    SKY,
+    BG,
+    FRONT_OUTFIT,
+    CHEST,
+    HEAD_BASE,
+    HEAD_HAIR,
+    FACE_BLUSH,
+    FACE_EYES_OPEN,
+    FACE_EYES_HALF,
+    FACE_EYES_UP,
+    FACE_EYES_MELT,
+    FACE_SPARKLES,
+    FACE_MOUTH_SMILE,
+    FACE_MOUTH_OPEN,
+    FACE_HEARTS,
 ];
 
 /// One part of a host's set: its name and its embedded PNG
@@ -191,10 +220,7 @@ pub fn betsy_idle(tick: u64, beat_phase_s: Option<f64>, amp: f64) -> FrameSpec {
     let bs = 1.0 + 0.006 * (ph + PI / 2.0).sin() * amp;
     let chest_scale = 1.0 + 0.010 * (ph + PI / 2.0).sin() * amp + 0.012 * s;
     let blink_depth = 0.92 * blink_at(t) * amp;
-    let gaze = (
-        2.0 * (ph + 1.2).sin() * amp,
-        0.6 * (ph + 1.2).sin() * amp,
-    );
+    let gaze = (2.0 * (ph + 1.2).sin() * amp, 0.6 * (ph + 1.2).sin() * amp);
 
     let m_rear = Affine::about_pivot((195.0, 520.0), bs, bs, 0.0, 0.0, bob);
     let m_front = Affine::about_pivot((600.0, 520.0), bs, bs, 0.0, 0.0, bob);
@@ -446,7 +472,7 @@ pub fn build_atlas(parts: &[PartDef]) -> Result<Atlas, MenuArtError> {
             .copy_from(crop, rects[i][0], rects[i][1])
             .expect("packer places every part inside the atlas");
         atlas_parts.push(AtlasPart {
-            name: *name,
+            name,
             rect: rects[i],
             canvas: *canvas,
         });
@@ -610,11 +636,7 @@ fn box_average(img: &image::RgbImage, x0: u32, y0: u32, x1: u32, y1: u32) -> [u8
             n += 1;
         }
     }
-    [
-        (r / n) as u8,
-        (g / n) as u8,
-        (b / n) as u8,
-    ]
+    [(r / n) as u8, (g / n) as u8, (b / n) as u8]
 }
 
 /// Render an RGB image as truecolor half-block text — the
@@ -867,7 +889,10 @@ mod tests {
         let b = compose(&atlas, &betsy_idle(352, None, 1.0));
         let mut moved = 0_usize;
         for (pa, pb) in a.pixels().zip(b.pixels()) {
-            let d = (0..3).map(|ch| (i32::from(pa.0[ch]) - i32::from(pb.0[ch])).abs()).max().unwrap();
+            let d = (0..3)
+                .map(|ch| (i32::from(pa.0[ch]) - i32::from(pb.0[ch])).abs())
+                .max()
+                .unwrap();
             if d > 8 {
                 moved += 1;
             }

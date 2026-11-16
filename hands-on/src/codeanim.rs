@@ -223,7 +223,7 @@ impl SpringTable {
         let steps_per_period = (period_s * TICK_HZ as f64).round() as usize;
         assert!(steps_per_period > 0, "spring period below one tick");
         let (mut x, mut v, mut t) = (0.0_f64, 0.0_f64, 0.0_f64);
-        let mut step = |x: &mut f64, v: &mut f64, t: &mut f64| {
+        let step = |x: &mut f64, v: &mut f64, t: &mut f64| {
             let accel = -k * (*x - drive(*t)) - c * *v;
             *v += accel * dt;
             *x += *v * dt;
@@ -391,8 +391,14 @@ mod tests {
         close(x2, 600.0, "round-trip x");
         close(y2, 345.0, "round-trip y");
         // Composition order: outer ∘ inner applies inner first.
-        let both = Affine::translation(10.0, 0.0)
-            .compose(Affine::about_pivot((0.0, 0.0), 2.0, 2.0, 0.0, 0.0, 0.0));
+        let both = Affine::translation(10.0, 0.0).compose(Affine::about_pivot(
+            (0.0, 0.0),
+            2.0,
+            2.0,
+            0.0,
+            0.0,
+            0.0,
+        ));
         assert_eq!(both.apply(1.0, 1.0), (12.0, 2.0));
     }
 
@@ -424,9 +430,7 @@ mod tests {
     /// Betsy's tail spring, the trial idle's own constants:
     /// k 55, c 6.5, drive 6°·sin(2πt/2 + 0.9), period 2 s.
     fn tail_table() -> SpringTable {
-        SpringTable::new(55.0, 6.5, 2.0, |t| {
-            6.0 * (2.0 * PI * t / 2.0 + 0.9).sin()
-        })
+        SpringTable::new(55.0, 6.5, 2.0, |t| 6.0 * (2.0 * PI * t / 2.0 + 0.9).sin())
     }
 
     #[test]

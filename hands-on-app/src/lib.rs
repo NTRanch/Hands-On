@@ -18,6 +18,13 @@
 //! and a level whose engine has not landed is labelled
 //! designed-not-built, honestly.
 //!
+//! The menu is the codeanim pilot (D-1539, E1): a stage over
+//! rows, the featured host — Betsy, the one host with a part
+//! set — evaluated live by [`hands_on::codeanim`] and drawn
+//! as textured part meshes. Hosts without part sets keep the
+//! list rows in this internal build; the landings ship whole
+//! tracks or none (DESIGN G7).
+//!
 //! `deny`, not `forbid`, for one named reason: the Android
 //! entry point below must export `android_main` with
 //! `#[unsafe(no_mangle)]` (edition 2024), and the unsafe_code
@@ -25,6 +32,9 @@
 //! is that one function, carrying its own `#[allow]`; every
 //! other unsafe use in this crate still fails the build.
 #![deny(unsafe_code)]
+
+mod anim;
+mod menuart;
 
 use std::time::Instant;
 
@@ -37,7 +47,8 @@ use milking_core::sim::{Config, Hand, InputEvent, SensitivityProfile};
 use hands_on::exercise::{Exercise, open_exercise};
 use hands_on::feedback::FeedbackEngine;
 use hands_on::level::{
-    Level, MilkingLevel, Track as LevelTrack, playroom_levels, registry, study_levels,
+    Level, LevelDescriptor, MilkingLevel, Track as LevelTrack, playroom_levels, registry,
+    study_levels,
 };
 use hands_on::studio::{BRIEFS, evaluate};
 
@@ -247,6 +258,14 @@ pub struct HandsOnApp {
     exercise_log: Vec<String>,
     /// Wall-clock anchor for folding real time into fixed ticks.
     last_frame: Instant,
+    /// The menu's animation driver (codeanim tick + beat).
+    menu_anim: anim::MenuAnim,
+    /// The featured host's menu art, loaded on first menu
+    /// frame; an `Err` keeps the list presentation and shows
+    /// why (honest degradation, never a panic on art).
+    menu_art: Option<Result<menuart::MenuArt, String>>,
+    /// Reduced motion (DESIGN §3.5): menu animation rests.
+    reduced_motion: bool,
     /// App start: the Loop Studio playhead loops against this.
     started: Instant,
     /// First-frame style pass done.
@@ -255,7 +274,8 @@ pub struct HandsOnApp {
     shot_dir: Option<std::path::PathBuf>,
     /// Frames rendered so far (drives the screenshot plan).
     frame_no: u64,
-    /// Screenshot stage: 0 = menu next, 1 = P1 next, 2 = done.
+    /// Screenshot stage: 0 = menu first, 3 = menu second (the
+    /// animated pair, DESIGN G4), 1 = P1, 2 = done.
     shot_stage: u8,
 }
 
@@ -282,6 +302,9 @@ impl HandsOnApp {
             exercise_args: String::new(),
             exercise_log: Vec::new(),
             last_frame: Instant::now(),
+            menu_anim: anim::MenuAnim::new(),
+            menu_art: None,
+            reduced_motion: false,
             started: Instant::now(),
             styled: false,
             shot_dir: std::env::var_os("HANDS_ON_SHOT_DIR").map(std::path::PathBuf::from),
@@ -292,13 +315,21 @@ impl HandsOnApp {
 
     /// Fold elapsed wall-clock time into fixed ticks, capped —
     /// the TUI's rule, so tempo is graded by the core and a
-    /// stalled frame cannot teleport the session.
-    fn advance_clock(&mut self) {
+    /// stalled frame cannot teleport the session. The menu's
+    /// animation tick folds by the same rule (DESIGN §3.5);
+    /// under the screenshot plan it is pinned from the frame
+    /// counter instead, so staged captures are named ticks.
+    fn fold_clocks(&mut self) {
         let elapsed_ms = self.last_frame.elapsed().as_millis() as u64;
         self.last_frame = Instant::now();
         let elapsed_ticks = (elapsed_ms * u64::from(self.cfg.tick_hz) / 1000).min(60 * 30);
         let now = self.engine.snapshot().tick;
         self.engine.sim_mut().advance_to(now + elapsed_ticks);
+        if self.shot_dir.is_some() {
+            self.menu_anim.set_tick(self.frame_no * 8);
+        } else {
+            self.menu_anim.advance(elapsed_ms);
+        }
     }
 
     fn feed_squeeze(&mut self, hand: Hand) {
@@ -326,6 +357,13 @@ impl HandsOnApp {
         ui.separator();
     }
 
+    /// The menu (DESIGN §2, DP-1): a stage over animated
+    /// rows. The stage carries the featured host at full
+    /// figure — Betsy, the pilot's one part set — running the
+    /// codeanim evaluator; her row carries her live bust.
+    /// Rows without a part set keep the list presentation in
+    /// this internal pilot build (G7's no-mixed-menu rule
+    /// binds the L1/L2 landings, not this proof build).
     fn menu_ui(&mut self, ui: &mut egui::Ui) {
         self.header(ui, "Hands-On");
         ui.label(
@@ -334,20 +372,182 @@ impl HandsOnApp {
              reactions run on the same deterministic tick as your inputs.",
         );
         ui.add_space(8.0);
+        if self.menu_art.is_none() {
+            self.menu_art = Some(menuart::MenuArt::load(ui.ctx()));
+        }
+        let amp = if self.reduced_motion { 0.0 } else { 1.0 };
+        let spec = self.menu_anim.spec(amp);
+        let mut beat = false;
+        // --- the stage ---
+        let stage_w = ui.available_width();
+        let stage_h = (stage_w * (520.0 / 800.0)).min(340.0);
+        let (stage_rect, stage_resp) =
+            ui.allocate_exact_size(egui::vec2(stage_w, stage_h), egui::Sense::click());
+        let painter = ui.painter_at(stage_rect);
+        painter.rect_filled(stage_rect, 6.0, egui::Color32::from_rgb(0x10, 0x0d, 0x16));
+        match &self.menu_art {
+            Some(Ok(art)) => {
+                menuart::draw_layers(
+                    &painter,
+                    art,
+                    &spec,
+                    &hands_on::menuart::BETSY_STAGE_LAYERS,
+                    stage_rect,
+                    hands_on::menuart::STAGE_CROP,
+                );
+                // The room's plaque: who is on stage.
+                let plaque = egui::Rect::from_min_size(
+                    stage_rect.left_bottom() + egui::vec2(8.0, -30.0),
+                    egui::vec2(264.0, 22.0),
+                );
+                painter.rect_filled(plaque, 4.0, egui::Color32::from_black_alpha(150));
+                painter.text(
+                    plaque.left_center() + egui::vec2(8.0, 0.0),
+                    egui::Align2::LEFT_CENTER,
+                    "Betsy — P1 · First Milking · on stage",
+                    egui::FontId::proportional(14.0),
+                    egui::Color32::WHITE,
+                );
+                if stage_resp.clicked() {
+                    beat = true;
+                }
+            }
+            Some(Err(e)) => {
+                painter.text(
+                    stage_rect.center(),
+                    egui::Align2::CENTER_CENTER,
+                    format!("menu art unavailable: {e}"),
+                    egui::FontId::proportional(14.0),
+                    egui::Color32::from_rgb(0xff, 0x3b, 0x30),
+                );
+            }
+            None => {}
+        }
+        if beat && !self.reduced_motion {
+            self.menu_anim.fire_beat();
+        }
+        let mut note = String::from(
+            "codeanim pilot: Betsy is live; the other hosts join as their part sets land (M1/M2)",
+        );
+        if let Some(Ok(art)) = &self.menu_art {
+            note.push_str(&format!(
+                " · stage texture {:.2} MB of the 32 MB cap",
+                art.residency_bytes() as f64 / 1_000_000.0
+            ));
+        }
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut self.reduced_motion, "Reduce motion");
+            ui.weak(note);
+        });
+        ui.add_space(8.0);
+        // --- the rows ---
         ui.heading("The Playroom");
         for l in playroom_levels() {
-            ui.group(|ui| {
-                ui.horizontal(|ui| {
-                    ui.strong(format!("P{} — {}", l.id, l.title));
-                    if l.built {
+            if l.id == 1
+                && let Some(Ok(art)) = &self.menu_art
+            {
+                let (beat, play) = Self::betsy_row(ui, &l, art, &spec);
+                if beat && !self.reduced_motion {
+                    self.menu_anim.fire_beat();
+                }
+                if play {
+                    self.screen = Screen::P1;
+                }
+            } else {
+                self.plain_row(ui, &l);
+            }
+        }
+        ui.add_space(8.0);
+        ui.heading("The Study — Rust mastery");
+        for l in study_levels() {
+            self.plain_row(ui, &l);
+        }
+        if !self.reduced_motion {
+            // The menu's repaint cadence (DESIGN §3.5): ~30 Hz
+            // while the menu is the active screen, and only
+            // then — the evaluator is rate-independent.
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(33));
+        }
+    }
+
+    /// Betsy's row: her live bust (the same part set and idle
+    /// table as the stage, at row crop), her lines, her Play
+    /// button. Tapping the bust fires her reaction beat.
+    /// Returns `(beat, play)` intents for the caller to apply
+    /// (the art borrow forbids `&mut self` in here).
+    fn betsy_row(
+        ui: &mut egui::Ui,
+        l: &LevelDescriptor,
+        art: &menuart::MenuArt,
+        spec: &hands_on::codeanim::FrameSpec,
+    ) -> (bool, bool) {
+        let mut beat = false;
+        let mut play = false;
+        ui.group(|ui| {
+            ui.horizontal(|ui| {
+                let (bust_rect, bust_resp) =
+                    ui.allocate_exact_size(egui::vec2(92.0, 88.0), egui::Sense::click());
+                let painter = ui.painter_at(bust_rect);
+                painter.rect_filled(bust_rect, 4.0, egui::Color32::from_rgb(0x18, 0x14, 0x22));
+                menuart::draw_layers(
+                    &painter,
+                    art,
+                    spec,
+                    hands_on::menuart::BETSY_BUST_LAYERS,
+                    bust_rect,
+                    hands_on::menuart::BETSY_BUST_CROP,
+                );
+                if bust_resp.clicked() {
+                    beat = true;
+                }
+                ui.vertical(|ui| {
+                    ui.horizontal(|ui| {
+                        ui.strong(format!("P{} — {}", l.id, l.title));
                         ui.label("▶ playable");
-                    } else {
-                        ui.weak("designed");
-                    }
+                    });
+                    ui.label(format!("host: {} — {}", l.host.name, l.host.sketch));
+                    ui.weak(l.source_system);
+                    ui.weak("tap her portrait — she reacts");
                 });
-                ui.label(format!("host: {} — {}", l.host.name, l.host.sketch));
-                ui.weak(l.source_system);
+            });
+            if ui
+                .add_sized(
+                    [ui.available_width(), 48.0],
+                    egui::Button::new("Play P1 — First Milking"),
+                )
+                .clicked()
+            {
+                play = true;
+            }
+        });
+        (beat, play)
+    }
+
+    /// One level row in the list presentation — the pilot's
+    /// rows for hosts without a part set yet, and every Study
+    /// row. Behaviour is the pre-pilot menu's, unchanged.
+    fn plain_row(&mut self, ui: &mut egui::Ui, l: &LevelDescriptor) {
+        ui.group(|ui| {
+            ui.horizontal(|ui| {
+                let tag = match l.track {
+                    LevelTrack::Playroom => format!("P{}", l.id),
+                    LevelTrack::Study => format!("S{}", l.id),
+                };
+                ui.strong(format!("{tag} — {}", l.title));
                 if l.built {
+                    ui.label("▶ playable");
+                } else {
+                    ui.weak("designed");
+                }
+            });
+            ui.label(format!("host: {} — {}", l.host.name, l.host.sketch));
+            ui.weak(l.source_system);
+            if !l.built {
+                return;
+            }
+            match l.track {
+                LevelTrack::Playroom => {
                     let label = match l.id {
                         1 => "Play P1 — First Milking",
                         4 => "Open P4 — Loop Studio",
@@ -370,37 +570,22 @@ impl HandsOnApp {
                         }
                     }
                 }
-            });
-        }
-        ui.add_space(8.0);
-        ui.heading("The Study — Rust mastery");
-        for l in study_levels() {
-            ui.group(|ui| {
-                ui.horizontal(|ui| {
-                    ui.strong(format!("S{} — {}", l.id, l.title));
-                    if l.built {
-                        ui.label("▶ playable");
-                    } else {
-                        ui.weak("designed");
-                    }
-                });
-                ui.label(format!("host: {} — {}", l.host.name, l.host.sketch));
-                ui.weak(l.source_system);
-                if l.built
-                    && ui
+                LevelTrack::Study => {
+                    if ui
                         .add_sized(
                             [ui.available_width(), 48.0],
                             egui::Button::new("Sit the lesson"),
                         )
                         .clicked()
-                    && let Some(ex) = open_exercise(LevelTrack::Study, l.id)
-                {
-                    self.exercise = Some(ex);
-                    self.exercise_log.clear();
-                    self.screen = Screen::Exercise;
+                        && let Some(ex) = open_exercise(LevelTrack::Study, l.id)
+                    {
+                        self.exercise = Some(ex);
+                        self.exercise_log.clear();
+                        self.screen = Screen::Exercise;
+                    }
                 }
-            });
-        }
+            }
+        });
     }
 
     fn p1_ui(&mut self, ui: &mut egui::Ui) {
@@ -832,12 +1017,17 @@ impl HandsOnApp {
     }
 
     /// Drive the screenshot plan (desktop metadata capture):
-    /// menu first, then a played P1 session, then exit.
+    /// the menu twice — two pinned ticks, so the pair proves
+    /// the idle moves (DESIGN G4) — then a played P1 session,
+    /// then exit.
     fn shot_step(&mut self, ctx: &egui::Context) {
         let Some(_dir) = &self.shot_dir else { return };
         self.frame_no += 1;
         match self.shot_stage {
             0 if self.frame_no == 5 => {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
+            }
+            3 if self.frame_no == 44 => {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
             }
             1 if self.frame_no == 12 => {
@@ -856,40 +1046,46 @@ impl HandsOnApp {
                 .collect()
         });
         for _image in shots {
-            #[cfg(not(target_os = "android"))]
-            self.save_shot(&_image);
-            if self.shot_stage == 0 {
-                // Move to P1 and play a few on-beat squeezes so the
-                // screenshot shows a live session, not an empty room.
-                self.screen = Screen::P1;
-                self.engine
-                    .sim_mut()
-                    .set_profile(SensitivityProfile::high());
-                for i in 0..6u64 {
-                    let tick = i * self.cfg.ideal_interval_ticks;
-                    let _ = self.engine.feed(InputEvent::Squeeze {
-                        tick,
-                        hand: if i % 2 == 0 { Hand::Left } else { Hand::Right },
-                        pressure: 700,
-                    });
+            match self.shot_stage {
+                0 => {
+                    #[cfg(not(target_os = "android"))]
+                    self.save_shot(&_image, "1.png");
+                    self.shot_stage = 3;
                 }
-                self.shot_stage = 1;
-                self.frame_no = 6;
-            } else if self.shot_stage == 1 {
-                self.shot_stage = 2;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                3 => {
+                    #[cfg(not(target_os = "android"))]
+                    self.save_shot(&_image, "1b.png");
+                    // Move to P1 and play a few on-beat squeezes so the
+                    // screenshot shows a live session, not an empty room.
+                    self.screen = Screen::P1;
+                    self.engine
+                        .sim_mut()
+                        .set_profile(SensitivityProfile::high());
+                    for i in 0..6u64 {
+                        let tick = i * self.cfg.ideal_interval_ticks;
+                        let _ = self.engine.feed(InputEvent::Squeeze {
+                            tick,
+                            hand: if i % 2 == 0 { Hand::Left } else { Hand::Right },
+                            pressure: 700,
+                        });
+                    }
+                    self.shot_stage = 1;
+                    self.frame_no = 6;
+                }
+                1 => {
+                    #[cfg(not(target_os = "android"))]
+                    self.save_shot(&_image, "2.png");
+                    self.shot_stage = 2;
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+                _ => {}
             }
         }
     }
 
     #[cfg(not(target_os = "android"))]
-    fn save_shot(&self, image: &egui::ColorImage) {
+    fn save_shot(&self, image: &egui::ColorImage, name: &str) {
         let Some(dir) = &self.shot_dir else { return };
-        let name = if self.shot_stage == 0 {
-            "1.png"
-        } else {
-            "2.png"
-        };
         let path = dir.join(name);
         let [w, h] = image.size;
         let mut pixels = Vec::with_capacity(w * h * 4);
@@ -917,7 +1113,7 @@ impl eframe::App for HandsOnApp {
                 }
             });
         }
-        self.advance_clock();
+        self.fold_clocks();
         egui::CentralPanel::default().show(ctx, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| match self.screen {
                 Screen::Menu => self.menu_ui(ui),
