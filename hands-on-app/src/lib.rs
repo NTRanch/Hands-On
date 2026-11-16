@@ -1032,7 +1032,12 @@ mod tests {
             .map(|l| l.id)
             .collect();
         assert_eq!(built, vec![1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        assert!(study_levels().iter().all(|l| !l.built));
+        let study_built: Vec<u8> = study_levels()
+            .iter()
+            .filter(|l| l.built)
+            .map(|l| l.id)
+            .collect();
+        assert_eq!(study_built, vec![1]);
         assert_eq!(playroom_levels().len() + study_levels().len(), 17);
     }
 

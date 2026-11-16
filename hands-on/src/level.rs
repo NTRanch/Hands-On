@@ -463,7 +463,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
                 profile: alba_profile(),
                 lane: StyleLane::HouseCel,
             },
-            built: false,
+            built: true,
         },
         LevelDescriptor {
             track: Track::Study,
@@ -629,6 +629,7 @@ mod tests {
                 (Track::Playroom, 7),
                 (Track::Playroom, 8),
                 (Track::Playroom, 9),
+                (Track::Study, 1),
             ]
         );
     }

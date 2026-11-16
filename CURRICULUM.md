@@ -13,7 +13,7 @@ Playroom is complete. The framework (level registry +
 feedback engine) is built. The menu carries two tracks —
 the **Playroom** (P1–P9: play levels + the
 deterministic-animation levels in one sequence) and **the
-Study** (Rust mastery; all eight Lessons designed).
+Study** (Rust mastery; S1 built, S2–S8 designed).
 Everything marked "designed" in this document is not
 built.**
 
@@ -338,7 +338,7 @@ a contract, exactly like the parameters it renders.
   the five-angle twin-run manifest gate. The GLB/render
   engine itself remains lumen's lane, flagged at delivery.
 
-## Track 2 — The Study (Rust mastery, codified — designed, not built)
+## Track 2 — The Study (Rust mastery, codified — S1 built; S2–S8 designed)
 
 **You are summoned to the Study for a lesson.** The Study is
 where the house's Rust is taught: eight **Lessons**, S1..S8,
@@ -389,7 +389,7 @@ absent), never-type fallback (Lesson 2, error paths).
 
 | Lesson | Teaches (Rust Book) | Exercise sketch | Her feedback shows | Torogao twin |
 |---|---|---|---|---|
-| S1 Own the Puppet | ch. 4 ownership, ch. 5 structs, ch. 6 enums, ch. 10 lifetimes | Repair a puppet-file parser's ownership: arrange moves/borrows so the parse holds; a borrow error is staged as the sitting stopping safely | Betsy holds a pose while you hold the borrow — drop it wrong and she resets, unruffled, and the log names the rule | `torogao-format` parsing (INP1 model space) |
+| S1 Own the Puppet | ch. 4 ownership, ch. 5 structs, ch. 6 enums, ch. 10 lifetimes | Repair a puppet-file parser's ownership: arrange moves/borrows so the parse holds; a borrow error is staged as the sitting stopping safely | Alba holds the puppet mid-pose while you hold the borrow — drop it wrong and the puppet resets, unruffled, and the log names the rule | `torogao-format` parsing (INP1 model space) |
 | S2 Fail Closed | ch. 9 error handling, ch. 10 traits/generics | Build a license-gate check that must refuse typed: given doctored headers, choose the error variant each deserves; a stringly failure trips the gate | Vigil's regard is the error budget: exact variants warm her, vague ones cool her on the spot | moc3 importer/exporter fail-closed license gate |
 | S3 The Accumulator | ch. 3 types, ch. 13 iterators/closures, gen blocks (2024) | Implement the fixed-step accumulator with integer tick arithmetic — no floats in the contract — and prove frame counts against a drifting naive version | Sable dances to your clock: drift shows on her face before it shows in your numbers | `torogao-engine` fixed-step evaluation |
 | S4 Hold the Frame | ch. 15 smart pointers, ch. 16 concurrency, unsafe extern (2024) | Own a GPU-ish resource lifecycle on paper: order the drops, place the one justified unsafe block, bound it, fence it | Mireille keeps the frame only while every resource has an owner; an orphaned handle visibly flickers her | renderer on winit/wgpu/egui |

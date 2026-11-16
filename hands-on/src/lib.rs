@@ -21,6 +21,7 @@ pub mod exercise;
 pub mod feedback;
 pub mod funscript;
 pub mod level;
+pub mod puppet;
 pub mod router;
 pub mod stage;
 pub mod studio;
