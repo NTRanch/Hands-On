@@ -14,6 +14,7 @@
 #![forbid(unsafe_code)]
 
 pub mod accumulator;
+pub mod asyncborder;
 pub mod bake;
 pub mod beat;
 pub mod border;

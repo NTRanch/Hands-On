@@ -16,6 +16,7 @@
 use milking_core::sim::{Config, Hand, InputEvent};
 
 use crate::accumulator::Accumulator;
+use crate::asyncborder::AsyncBorders;
 use crate::bake::SpriteBake;
 use crate::beat::BeatSync;
 use crate::border::FormatBorder;
@@ -85,6 +86,7 @@ pub fn open_exercise(track: Track, id: u8) -> Option<Box<dyn Exercise>> {
         (Track::Study, 3) => Some(Box::new(Accumulator::new())),
         (Track::Study, 4) => Some(Box::new(HoldTheFrame::new())),
         (Track::Study, 5) => Some(Box::new(BoundedQueues::new())),
+        (Track::Study, 6) => Some(Box::new(AsyncBorders::new())),
         _ => None,
     }
 }
@@ -228,6 +230,7 @@ mod tests {
             (LevelTrack::Study, 3),
             (LevelTrack::Study, 4),
             (LevelTrack::Study, 5),
+            (LevelTrack::Study, 6),
         ] {
             let mut ex = open_exercise(track, id).expect("built level opens");
             assert!(!ex.passed(), "P{id} must not start passed");
@@ -239,6 +242,6 @@ mod tests {
 
     #[test]
     fn unbuilt_levels_do_not_open() {
-        assert!(open_exercise(LevelTrack::Study, 6).is_none());
+        assert!(open_exercise(LevelTrack::Study, 7).is_none());
     }
 }

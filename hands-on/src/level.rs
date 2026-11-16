@@ -528,7 +528,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
                 profile: sana_profile(),
                 lane: StyleLane::PonyPainterly,
             },
-            built: false,
+            built: true,
         },
         LevelDescriptor {
             track: Track::Study,
@@ -634,6 +634,7 @@ mod tests {
                 (Track::Study, 3),
                 (Track::Study, 4),
                 (Track::Study, 5),
+                (Track::Study, 6),
             ]
         );
     }
