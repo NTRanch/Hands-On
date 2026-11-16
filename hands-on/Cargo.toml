@@ -7,3 +7,6 @@ license = "BSD-2-Clause"
 
 [dependencies]
 milking-core = { path = "../milking-core" }
+# PNG decode for the menu part sets (codeanim trial layers);
+# decode only — no encoders, no other formats.
+image = { version = "0.25", default-features = false, features = ["png"] }

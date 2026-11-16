@@ -1483,6 +1483,7 @@ dependencies = [
 name = "hands-on"
 version = "0.1.0"
 dependencies = [
+ "image",
  "milking-core",
 ]
 
