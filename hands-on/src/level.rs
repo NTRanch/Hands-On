@@ -541,7 +541,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
                 profile: odette_profile(),
                 lane: StyleLane::PonyPainterly,
             },
-            built: false,
+            built: true,
         },
         LevelDescriptor {
             track: Track::Study,
@@ -635,6 +635,7 @@ mod tests {
                 (Track::Study, 4),
                 (Track::Study, 5),
                 (Track::Study, 6),
+                (Track::Study, 7),
             ]
         );
     }

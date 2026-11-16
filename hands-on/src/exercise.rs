@@ -31,6 +31,7 @@ use crate::queues::BoundedQueues;
 use crate::router::RouterGate;
 use crate::stage::StageSystems;
 use crate::studio::LoopStudio;
+use crate::tracking::TrackThePerformer;
 
 /// One verb a shell may offer for an exercise: the TUI parses
 /// it from a line, the app renders it as a button.
@@ -87,6 +88,7 @@ pub fn open_exercise(track: Track, id: u8) -> Option<Box<dyn Exercise>> {
         (Track::Study, 4) => Some(Box::new(HoldTheFrame::new())),
         (Track::Study, 5) => Some(Box::new(BoundedQueues::new())),
         (Track::Study, 6) => Some(Box::new(AsyncBorders::new())),
+        (Track::Study, 7) => Some(Box::new(TrackThePerformer::new())),
         _ => None,
     }
 }
@@ -231,6 +233,7 @@ mod tests {
             (LevelTrack::Study, 4),
             (LevelTrack::Study, 5),
             (LevelTrack::Study, 6),
+            (LevelTrack::Study, 7),
         ] {
             let mut ex = open_exercise(track, id).expect("built level opens");
             assert!(!ex.passed(), "P{id} must not start passed");
@@ -242,6 +245,6 @@ mod tests {
 
     #[test]
     fn unbuilt_levels_do_not_open() {
-        assert!(open_exercise(LevelTrack::Study, 7).is_none());
+        assert!(open_exercise(LevelTrack::Study, 8).is_none());
     }
 }
