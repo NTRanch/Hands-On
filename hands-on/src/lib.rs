@@ -25,6 +25,7 @@ pub mod frame;
 pub mod funscript;
 pub mod level;
 pub mod puppet;
+pub mod queues;
 pub mod router;
 pub mod stage;
 pub mod studio;

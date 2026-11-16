@@ -26,6 +26,7 @@ use crate::frame::HoldTheFrame;
 use crate::funscript::FunscriptTimeline;
 use crate::level::{HostGirl, LevelDescriptor, Track};
 use crate::puppet::OwnThePuppet;
+use crate::queues::BoundedQueues;
 use crate::router::RouterGate;
 use crate::stage::StageSystems;
 use crate::studio::LoopStudio;
@@ -83,6 +84,7 @@ pub fn open_exercise(track: Track, id: u8) -> Option<Box<dyn Exercise>> {
         (Track::Study, 2) => Some(Box::new(FailClosed::new())),
         (Track::Study, 3) => Some(Box::new(Accumulator::new())),
         (Track::Study, 4) => Some(Box::new(HoldTheFrame::new())),
+        (Track::Study, 5) => Some(Box::new(BoundedQueues::new())),
         _ => None,
     }
 }
@@ -225,6 +227,7 @@ mod tests {
             (LevelTrack::Study, 2),
             (LevelTrack::Study, 3),
             (LevelTrack::Study, 4),
+            (LevelTrack::Study, 5),
         ] {
             let mut ex = open_exercise(track, id).expect("built level opens");
             assert!(!ex.passed(), "P{id} must not start passed");
@@ -236,6 +239,6 @@ mod tests {
 
     #[test]
     fn unbuilt_levels_do_not_open() {
-        assert!(open_exercise(LevelTrack::Study, 5).is_none());
+        assert!(open_exercise(LevelTrack::Study, 6).is_none());
     }
 }

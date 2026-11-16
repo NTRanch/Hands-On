@@ -13,7 +13,7 @@ Playroom is complete. The framework (level registry +
 feedback engine) is built. The menu carries two tracks —
 the **Playroom** (P1–P9: play levels + the
 deterministic-animation levels in one sequence) and **the
-Study** (Rust mastery; S1–S4 built, S5–S8 designed).
+Study** (Rust mastery; S1–S5 built, S6–S8 designed).
 Everything marked "designed" in this document is not
 built.**
 
@@ -338,7 +338,7 @@ a contract, exactly like the parameters it renders.
   the five-angle twin-run manifest gate. The GLB/render
   engine itself remains lumen's lane, flagged at delivery.
 
-## Track 2 — The Study (Rust mastery, codified — S1–S4 built; S5–S8 designed)
+## Track 2 — The Study (Rust mastery, codified — S1–S5 built; S6–S8 designed)
 
 **You are summoned to the Study for a lesson.** The Study is
 where the house's Rust is taught: eight **Lessons**, S1..S8,
@@ -393,7 +393,7 @@ absent), never-type fallback (Lesson 2, error paths).
 | S2 Fail Closed | ch. 9 error handling, ch. 10 traits/generics | Build a license-gate check that must refuse typed: given doctored headers, choose the error variant each deserves; a stringly failure trips the gate | Ruth's regard is the error budget: exact variants warm her, vague ones cool her on the spot | moc3 importer/exporter fail-closed license gate |
 | S3 The Accumulator | ch. 3 types, ch. 13 iterators/closures, gen blocks (2024) | Implement the fixed-step accumulator with integer tick arithmetic — no floats in the contract — and prove frame counts against a drifting naive version | Cleo dances to your clock: drift shows on her face before it shows in your numbers | `torogao-engine` fixed-step evaluation |
 | S4 Hold the Frame | ch. 15 smart pointers, ch. 16 concurrency, unsafe extern (2024) | Own a GPU-ish resource lifecycle on paper: order the drops, place the one justified unsafe block, bound it, fence it | Yara keeps the frame only while every resource has an owner; an orphaned handle visibly flickers her | renderer on winit/wgpu/egui |
-| S5 Bounded Queues | ch. 10 traits, ch. 16 concurrency, ch. 19 patterns | Configure the haptics router: name every queue's bound, set the watchdog, rehearse the synchronous stop mid-stream | Vigil receives only what the router lawfully emits — the fake readout *is* her state, clamped | `torogao-haptics` router + watchdog |
+| S5 Bounded Queues | ch. 10 traits, ch. 16 concurrency, ch. 19 patterns | Configure the haptics router: name every queue's bound, set the watchdog, rehearse the synchronous stop mid-stream | Mina receives only what the router lawfully emits — the fake readout *is* her state, clamped | `torogao-haptics` router + watchdog |
 | S6 Async Borders | ch. 17 async (async closures, 2024), ch. 14 Cargo/workspaces | Wire an MCP tool surface: schemas first, async only at the border, the core stays synchronous and deterministic | Sable answers tool calls on the beat; a schema lie makes her skip — visibly | MCP + A2A surfaces over the Torogao registry |
 | S7 Track the Performer | ch. 6 enums, ch. 19 patterns, let chains (2024) | Write the tracking state machine: states, transitions, calibration states; an unhandled transition is a pattern the compiler rejects | Vega's booth view is your state diagram, live; exhaustiveness reads as her composure | live mode tracking/interop (HOST-07) |
 | S8 Aftercare | ch. 11 testing, ch. 14 Cargo | The capstone: given the crate of Lessons 1–7, write the adversarial half of the gate suite — tests that think like the person who wants the terms broken | All five hosts attend; their combined feedback is the review board's verdict | the estate gate discipline itself |

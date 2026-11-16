@@ -515,7 +515,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
                 profile: mina_profile(),
                 lane: StyleLane::HouseCel,
             },
-            built: false,
+            built: true,
         },
         LevelDescriptor {
             track: Track::Study,
@@ -633,6 +633,7 @@ mod tests {
                 (Track::Study, 2),
                 (Track::Study, 3),
                 (Track::Study, 4),
+                (Track::Study, 5),
             ]
         );
     }
