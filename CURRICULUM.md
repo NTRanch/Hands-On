@@ -8,13 +8,14 @@ deterministic tick as your inputs. Learn the system by playing
 it; then go read the Rust module it twins, and you will already
 know what the module *does* because you have felt its numbers.
 
-**Build status: Level P1 is built and playable, and the P4
-Loop Studio slice is playable. The framework (level registry +
-feedback engine) is built. The menu carries two tracks — the
-**Playroom** (P1–P9: play levels + the deterministic-animation
-levels in one sequence; P2, P3, P5–P9 designed) and **the
-Study** (Rust mastery; all eight Lessons designed). Everything
-marked "designed" in this document is not built.**
+**Build status: Levels P1, P2 and P3 are built and playable,
+and the P4 Loop Studio slice is playable. The framework (level
+registry + feedback engine) is built. The menu carries two
+tracks — the **Playroom** (P1–P9: play levels + the
+deterministic-animation levels in one sequence; P5–P9
+designed) and **the Study** (Rust mastery; all eight Lessons
+designed). Everything marked "designed" in this document is
+not built.**
 
 **The cast of record is `CAST.md`** — one record per level (identity, palette, kink, sensitivity profile, and the Evaluation block the Owner rules on by playing); this curriculum owns the systems, CAST.md owns the girls.
 
@@ -209,7 +210,7 @@ a contract, exactly like the parameters it renders.
 - **Twins:** Strobe's sync core; `torogao-haptics` envelope
   shapes in the player.
 
-### P3 — Stage Systems · host Vega · designed, not built
+### P3 — Stage Systems · host Vega · **BUILT**
 - **Source system:** Strobe on Bevy — ECS discipline: components
   are data, systems are functions, the schedule is a contract.
 - **Host:** **Vega**, stage manager of the Strobe club, who runs

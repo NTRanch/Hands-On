@@ -17,3 +17,4 @@ pub mod beat;
 pub mod exercise;
 pub mod feedback;
 pub mod level;
+pub mod stage;

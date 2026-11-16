@@ -18,6 +18,7 @@ use milking_core::sim::{Config, Hand, InputEvent};
 use crate::beat::BeatSync;
 use crate::feedback::FeedbackEngine;
 use crate::level::{HostGirl, LevelDescriptor, Track};
+use crate::stage::StageSystems;
 
 /// One verb a shell may offer for an exercise: the TUI parses
 /// it from a line, the app renders it as a button.
@@ -61,6 +62,7 @@ pub trait Exercise {
 pub fn open_exercise(track: Track, id: u8) -> Option<Box<dyn Exercise>> {
     match (track, id) {
         (Track::Playroom, 2) => Some(Box::new(BeatSync::new())),
+        (Track::Playroom, 3) => Some(Box::new(StageSystems::new())),
         _ => None,
     }
 }
@@ -172,15 +174,11 @@ mod tests {
         assert_eq!(feeder.engine().snapshot().spills, 1);
     }
 
-    // The list grows by one entry per landed level; while it
-    // holds a single entry the loop is the registry gate's
-    // shape, not an accident — hence the scoped allow.
-    #[allow(clippy::single_element_loop)]
     #[test]
     fn every_opened_exercise_solves_to_a_pass() {
         // The registry-wide gate: any level the shells can open
         // must be passable by playing it as designed.
-        for (track, id) in [(LevelTrack::Playroom, 2)] {
+        for (track, id) in [(LevelTrack::Playroom, 2), (LevelTrack::Playroom, 3)] {
             let mut ex = open_exercise(track, id).expect("built level opens");
             assert!(!ex.passed(), "P{id} must not start passed");
             let transcript = ex.solve();
@@ -191,7 +189,7 @@ mod tests {
 
     #[test]
     fn unbuilt_levels_do_not_open() {
-        assert!(open_exercise(LevelTrack::Playroom, 3).is_none());
+        assert!(open_exercise(LevelTrack::Playroom, 5).is_none());
         assert!(open_exercise(LevelTrack::Study, 1).is_none());
     }
 }

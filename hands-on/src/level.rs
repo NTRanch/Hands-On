@@ -361,7 +361,7 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
                 profile: SensitivityProfile::low(),
                 lane: StyleLane::PonyPainterly,
             },
-            built: false,
+            built: true,
         },
         LevelDescriptor {
             track: Track::Playroom,
@@ -622,6 +622,7 @@ mod tests {
             vec![
                 (Track::Playroom, 1),
                 (Track::Playroom, 2),
+                (Track::Playroom, 3),
                 (Track::Playroom, 4),
             ]
         );
