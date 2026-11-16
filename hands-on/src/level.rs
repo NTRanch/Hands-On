@@ -489,7 +489,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
                 profile: cleo_profile(),
                 lane: StyleLane::HouseCel,
             },
-            built: false,
+            built: true,
         },
         LevelDescriptor {
             track: Track::Study,
@@ -631,6 +631,7 @@ mod tests {
                 (Track::Playroom, 9),
                 (Track::Study, 1),
                 (Track::Study, 2),
+                (Track::Study, 3),
             ]
         );
     }
