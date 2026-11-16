@@ -8,11 +8,11 @@ deterministic tick as your inputs. Learn the system by playing
 it; then go read the Rust module it twins, and you will already
 know what the module *does* because you have felt its numbers.
 
-**Build status: Levels P1–P7 are built and playable. The
+**Build status: Levels P1–P8 are built and playable. The
 framework (level registry + feedback engine) is built. The
 menu carries two tracks — the **Playroom** (P1–P9: play
 levels + the deterministic-animation levels in one sequence;
-P8–P9 designed) and **the Study** (Rust mastery; all eight
+P9 designed) and **the Study** (Rust mastery; all eight
 Lessons designed). Everything marked "designed" in this
 document is not built.**
 
@@ -308,13 +308,19 @@ a contract, exactly like the parameters it renders.
   twin-run hash — and Wren refuses a reduced pupil-detail
   bake outright.
 
-### P8 — Funscript Timeline · host Vega · designed, not built
+### P8 — Funscript Timeline · host Noor · **BUILT**
 - **Source system:** the Lumen funscript writer;
   `torogao-haptics` player.
 - **Exercise:** turn a motion curve into a haptic track: sample
   the squeeze parameter to a funscript timeline, clamp it
   through the router contract, and hear the difference between
   the authored curve and the lawful emission.
+  **Built:** `funscript.rs` samples Noor's curve at 100 ms
+  steps to a byte-stable funscript JSON, then emits it through
+  P5's actual `Router`/`decide()` — the brief's ceiling is 12,
+  so the authored peak pos 100 lawfully emits at pos 60, every
+  clamp reported; ceiling 20 is wire-lawful but brief-broken,
+  and Noor says so.
 
 ### P9 — The Third Dimension · host Mireille · **DESIGNED ONLY**
 - **Source system:** Lumen's GLB/3D emitter.

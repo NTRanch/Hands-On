@@ -18,6 +18,7 @@ pub mod beat;
 pub mod border;
 pub mod exercise;
 pub mod feedback;
+pub mod funscript;
 pub mod level;
 pub mod router;
 pub mod stage;
