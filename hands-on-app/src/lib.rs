@@ -1037,7 +1037,7 @@ mod tests {
             .filter(|l| l.built)
             .map(|l| l.id)
             .collect();
-        assert_eq!(study_built, vec![1]);
+        assert_eq!(study_built, vec![1, 2]);
         assert_eq!(playroom_levels().len() + study_levels().len(), 17);
     }
 

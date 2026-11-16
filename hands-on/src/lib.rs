@@ -18,6 +18,7 @@ pub mod beat;
 pub mod border;
 pub mod dimension;
 pub mod exercise;
+pub mod failclosed;
 pub mod feedback;
 pub mod funscript;
 pub mod level;
