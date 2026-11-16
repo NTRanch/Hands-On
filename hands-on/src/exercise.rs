@@ -22,6 +22,7 @@ use crate::border::FormatBorder;
 use crate::dimension::ThirdDimension;
 use crate::failclosed::FailClosed;
 use crate::feedback::FeedbackEngine;
+use crate::frame::HoldTheFrame;
 use crate::funscript::FunscriptTimeline;
 use crate::level::{HostGirl, LevelDescriptor, Track};
 use crate::puppet::OwnThePuppet;
@@ -81,6 +82,7 @@ pub fn open_exercise(track: Track, id: u8) -> Option<Box<dyn Exercise>> {
         (Track::Study, 1) => Some(Box::new(OwnThePuppet::new())),
         (Track::Study, 2) => Some(Box::new(FailClosed::new())),
         (Track::Study, 3) => Some(Box::new(Accumulator::new())),
+        (Track::Study, 4) => Some(Box::new(HoldTheFrame::new())),
         _ => None,
     }
 }
@@ -222,6 +224,7 @@ mod tests {
             (LevelTrack::Study, 1),
             (LevelTrack::Study, 2),
             (LevelTrack::Study, 3),
+            (LevelTrack::Study, 4),
         ] {
             let mut ex = open_exercise(track, id).expect("built level opens");
             assert!(!ex.passed(), "P{id} must not start passed");
@@ -233,6 +236,6 @@ mod tests {
 
     #[test]
     fn unbuilt_levels_do_not_open() {
-        assert!(open_exercise(LevelTrack::Study, 4).is_none());
+        assert!(open_exercise(LevelTrack::Study, 5).is_none());
     }
 }

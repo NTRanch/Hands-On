@@ -21,6 +21,7 @@ pub mod dimension;
 pub mod exercise;
 pub mod failclosed;
 pub mod feedback;
+pub mod frame;
 pub mod funscript;
 pub mod level;
 pub mod puppet;
