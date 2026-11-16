@@ -14,6 +14,7 @@
 #![forbid(unsafe_code)]
 
 pub mod beat;
+pub mod border;
 pub mod exercise;
 pub mod feedback;
 pub mod level;

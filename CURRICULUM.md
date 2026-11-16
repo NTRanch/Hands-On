@@ -8,11 +8,11 @@ deterministic tick as your inputs. Learn the system by playing
 it; then go read the Rust module it twins, and you will already
 know what the module *does* because you have felt its numbers.
 
-**Build status: Levels P1–P5 are built and playable. The
+**Build status: Levels P1–P6 are built and playable. The
 framework (level registry + feedback engine) is built. The
 menu carries two tracks — the **Playroom** (P1–P9: play
 levels + the deterministic-animation levels in one sequence;
-P6–P9 designed) and **the Study** (Rust mastery; all eight
+P7–P9 designed) and **the Study** (Rust mastery; all eight
 Lessons designed). Everything marked "designed" in this
 document is not built.**
 
@@ -272,7 +272,7 @@ a contract, exactly like the parameters it renders.
 - **Twins:** `torogao-haptics` router + `decide()` gate, rule
   for rule.
 
-### P6 — Format Border · host Vigil · designed, not built
+### P6 — Format Border · host Petra · **BUILT**
 - **Source system:** the Lumen moc3 exporter and its MAPPING
   tables.
 - **Exercise:** predict, per construct, whether it crosses to
@@ -287,6 +287,10 @@ a contract, exactly like the parameters it renders.
   Painterly); a construct that survives as EXACT must still
   render on-lane — the eye rule crosses the border or the level
   fails.
+  **Built:** the twelve-construct manifest in `border.rs`
+  (6 EXACT / 2 LOSSY / 4 NO-MAP), the graded loss report
+  (floor 80), the typed border refusal, and the carried eye
+  rule on the iris layer.
 
 ### P7 — Sprite & GIF Bake · host Sable · designed, not built
 - **Source system:** the Lumen sprite baker.

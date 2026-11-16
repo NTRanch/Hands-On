@@ -400,7 +400,7 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
                 profile: petra_profile(),
                 lane: StyleLane::HouseCel,
             },
-            built: false,
+            built: true,
         },
         LevelDescriptor {
             track: Track::Playroom,
@@ -625,6 +625,7 @@ mod tests {
                 (Track::Playroom, 3),
                 (Track::Playroom, 4),
                 (Track::Playroom, 5),
+                (Track::Playroom, 6),
             ]
         );
     }
