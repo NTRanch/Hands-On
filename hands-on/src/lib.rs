@@ -13,6 +13,7 @@
 //! machines on their own logical clocks for the same reason.
 #![forbid(unsafe_code)]
 
+pub mod bake;
 pub mod beat;
 pub mod border;
 pub mod exercise;

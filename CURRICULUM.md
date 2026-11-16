@@ -8,11 +8,11 @@ deterministic tick as your inputs. Learn the system by playing
 it; then go read the Rust module it twins, and you will already
 know what the module *does* because you have felt its numbers.
 
-**Build status: Levels P1–P6 are built and playable. The
+**Build status: Levels P1–P7 are built and playable. The
 framework (level registry + feedback engine) is built. The
 menu carries two tracks — the **Playroom** (P1–P9: play
 levels + the deterministic-animation levels in one sequence;
-P7–P9 designed) and **the Study** (Rust mastery; all eight
+P8–P9 designed) and **the Study** (Rust mastery; all eight
 Lessons designed). Everything marked "designed" in this
 document is not built.**
 
@@ -292,7 +292,7 @@ a contract, exactly like the parameters it renders.
   (floor 80), the typed border refusal, and the carried eye
   rule on the iris layer.
 
-### P7 — Sprite & GIF Bake · host Sable · designed, not built
+### P7 — Sprite & GIF Bake · host Wren · **BUILT**
 - **Source system:** the Lumen sprite baker.
 - **Exercise:** choose frames for a spritesheet/GIF bake: which
   phases survive sampling, and does the loop still *close*
@@ -302,6 +302,11 @@ a contract, exactly like the parameters it renders.
 - **Style:** frame selection is style selection — the baked
   frames must hold the lane and the eye rule at GIF resolution,
   where a heart pupil is a handful of pixels and still required.
+  **Built:** `bake.rs` judges the baked artifact — closure
+  across the bake (the interval must divide the 1200 ms
+  cycle), the 24-frame budget, peak survival ≥ 0.92, the
+  twin-run hash — and Wren refuses a reduced pupil-detail
+  bake outright.
 
 ### P8 — Funscript Timeline · host Vega · designed, not built
 - **Source system:** the Lumen funscript writer;
