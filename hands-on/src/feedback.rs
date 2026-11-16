@@ -21,7 +21,7 @@
 use milking_core::expression::Expression;
 use milking_core::sim::{Config, InputError, InputEvent, Outcome, Sim, Snapshot};
 
-use crate::level::HostGirl;
+use crate::level::{HostGirl, StyleLane};
 
 /// The torogao-haptics ceiling the fake readout clamps to.
 pub const FAKE_CEILING: f64 = 0.20;
@@ -119,26 +119,42 @@ impl FeedbackEngine {
     }
 
     /// The house style, legible in text (SPEC §7): the feedback
-    /// panel names the House Cel style beats as they occur, so
-    /// the eye grammar reads even in ASCII. The eye rule holds
-    /// at every state — heart-shaped pupils, her own eye color;
-    /// only the *intensity* travels with arousal.
-    fn style_line(expression: Expression) -> &'static str {
-        match expression {
-            Expression::Neutral => {
+    /// panel names the style beats of the host's own lane as
+    /// they occur, so the eye grammar reads even in ASCII. The
+    /// eye rule holds at every state in every lane —
+    /// heart-shaped pupils, her own eye color; only the
+    /// *intensity* travels with arousal.
+    fn style_line(lane: StyleLane, expression: Expression) -> &'static str {
+        match (lane, expression) {
+            (StyleLane::HouseCel, Expression::Neutral) => {
                 "House Cel — heart pupils (the eye rule), gaze level, blush not yet risen"
             }
-            Expression::Smiling => {
+            (StyleLane::HouseCel, Expression::Smiling) => {
                 "House Cel — heart pupils, first catchlight sparkles, blush rising at the edges"
             }
-            Expression::Flushed => {
+            (StyleLane::HouseCel, Expression::Flushed) => {
                 "House Cel — heart pupils glowing under heavy lids, blush rising deep, sparkles multiplying"
             }
-            Expression::Aroused => {
+            (StyleLane::HouseCel, Expression::Aroused) => {
                 "House Cel — heart pupils bright, gaze turning up, blush full, sparkles dancing"
             }
-            Expression::Ecstatic => {
+            (StyleLane::HouseCel, Expression::Ecstatic) => {
                 "House Cel — TOROGAO: half-lidded upturned eyes, luminous heart pupils, open mouth, heavy blush, sparkles everywhere"
+            }
+            (StyleLane::PonyPainterly, Expression::Neutral) => {
+                "Pony Painterly — heart pupils (the eye rule), gaze level, gloss soft, blush not yet risen"
+            }
+            (StyleLane::PonyPainterly, Expression::Smiling) => {
+                "Pony Painterly — heart pupils, first catchlight sparkles, blush rising under the gloss"
+            }
+            (StyleLane::PonyPainterly, Expression::Flushed) => {
+                "Pony Painterly — heart pupils glowing under heavy lids, blush deep and glossy, sparkles multiplying"
+            }
+            (StyleLane::PonyPainterly, Expression::Aroused) => {
+                "Pony Painterly — heart pupils bright, gaze turning up, blush full and glossy, sparkles dancing"
+            }
+            (StyleLane::PonyPainterly, Expression::Ecstatic) => {
+                "Pony Painterly — TOROGAO: half-lidded upturned eyes, luminous heart pupils, open mouth, heavy blush, sparkles everywhere"
             }
         }
     }
@@ -160,7 +176,10 @@ impl FeedbackEngine {
             "{} — expression: {:?}   tick {}\n",
             self.host.name, s.expression, s.tick
         ));
-        out.push_str(&format!("  style    {}\n", Self::style_line(s.expression)));
+        out.push_str(&format!(
+            "  style    {}\n",
+            Self::style_line(self.host.lane, s.expression)
+        ));
         out.push_str(&format!(
             "  arousal  {} {:5.1}/100\n",
             Self::bar(s.meter / 100.0),
@@ -211,6 +230,7 @@ mod tests {
             name: "Betsy",
             sketch: "test host",
             profile: SensitivityProfile::high(),
+            lane: StyleLane::HouseCel,
         }
     }
 
@@ -243,12 +263,17 @@ mod tests {
 
     #[test]
     fn style_line_holds_the_eye_rule_at_every_state() {
-        for e in Expression::ALL {
-            let line = FeedbackEngine::style_line(e);
-            assert!(line.contains("heart pupils"), "{e:?}: {line}");
-            assert!(line.contains("House Cel"), "{e:?}: {line}");
+        for lane in [StyleLane::HouseCel, StyleLane::PonyPainterly] {
+            for e in Expression::ALL {
+                let line = FeedbackEngine::style_line(lane, e);
+                assert!(line.contains("heart pupils"), "{e:?}: {line}");
+                assert!(line.contains(lane.name()), "{e:?}: {line}");
+            }
+            assert!(
+                FeedbackEngine::style_line(lane, Expression::Ecstatic).contains("TOROGAO"),
+                "{lane:?} peak must name the torogao face"
+            );
         }
-        assert!(FeedbackEngine::style_line(Expression::Ecstatic).contains("TOROGAO"));
         let panel = FeedbackEngine::new(betsy(), Config::default()).render(&Config::default());
         assert!(panel.contains("style    House Cel"), "panel: {panel}");
     }

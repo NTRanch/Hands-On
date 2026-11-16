@@ -11,9 +11,12 @@
 //!
 //! Playable here, as in the TUI: **P1 First Milking** (the
 //! squeeze-cycle loop on Betsy, with the live sensitivity dial)
-//! and the **P4 Loop Studio slice** (keyform loop authoring,
-//! closure + twin-run-hash gate). Every other level is registry
-//! data and is labelled designed-not-built, honestly.
+//! and the **P4 Loop Studio** (keyform loop authoring, closure
+//! and twin-run-hash gate) get bespoke screens. Every other built
+//! level opens through the shared exercise screen — the same
+//! [`hands_on::exercise::Exercise`] engines the TUI drives —
+//! and a level whose engine has not landed is labelled
+//! designed-not-built, honestly.
 #![forbid(unsafe_code)]
 
 use std::time::Instant;
@@ -24,8 +27,11 @@ use milking_core::authoring::{Easing, Keyform, Track};
 use milking_core::expression::Expression;
 use milking_core::sim::{Config, Hand, InputEvent, SensitivityProfile};
 
+use hands_on::exercise::{Exercise, open_exercise};
 use hands_on::feedback::FeedbackEngine;
-use hands_on::level::{Level, MilkingLevel, playroom_levels, study_levels};
+use hands_on::level::{
+    Level, MilkingLevel, Track as LevelTrack, playroom_levels, registry, study_levels,
+};
 
 /// Which screen is showing.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -34,28 +40,47 @@ enum Screen {
     Menu,
     /// P1 — First Milking.
     P1,
-    /// P4 — Loop Studio slice.
+    /// P4 — Loop Studio.
     P4,
+    /// Any other built level, through the exercise boundary.
+    Exercise,
 }
 
-/// The House Cel style line per expression (SPEC §7.3), the
-/// same grammar the TUI's feedback panel names in text.
-fn style_line(expression: Expression) -> &'static str {
-    match expression {
-        Expression::Neutral => {
+/// The style line per expression in the host's own lane
+/// (SPEC §7.3), the same grammar the TUI's feedback panel
+/// names in text. The eye rule binds both lanes.
+fn style_line(lane: hands_on::level::StyleLane, expression: Expression) -> &'static str {
+    use hands_on::level::StyleLane;
+    match (lane, expression) {
+        (StyleLane::HouseCel, Expression::Neutral) => {
             "House Cel — heart pupils (the eye rule), gaze level, blush not yet risen"
         }
-        Expression::Smiling => {
+        (StyleLane::HouseCel, Expression::Smiling) => {
             "House Cel — heart pupils, first catchlight sparkles, blush rising at the edges"
         }
-        Expression::Flushed => {
+        (StyleLane::HouseCel, Expression::Flushed) => {
             "House Cel — heart pupils glowing under heavy lids, blush rising deep, sparkles multiplying"
         }
-        Expression::Aroused => {
+        (StyleLane::HouseCel, Expression::Aroused) => {
             "House Cel — heart pupils bright, gaze turning up, blush full, sparkles dancing"
         }
-        Expression::Ecstatic => {
+        (StyleLane::HouseCel, Expression::Ecstatic) => {
             "House Cel — TOROGAO: half-lidded upturned eyes, luminous heart pupils, open mouth, heavy blush, sparkles everywhere"
+        }
+        (StyleLane::PonyPainterly, Expression::Neutral) => {
+            "Pony Painterly — heart pupils (the eye rule), gaze level, gloss soft, blush not yet risen"
+        }
+        (StyleLane::PonyPainterly, Expression::Smiling) => {
+            "Pony Painterly — heart pupils, first catchlight sparkles, blush rising under the gloss"
+        }
+        (StyleLane::PonyPainterly, Expression::Flushed) => {
+            "Pony Painterly — heart pupils glowing under heavy lids, blush deep and glossy, sparkles multiplying"
+        }
+        (StyleLane::PonyPainterly, Expression::Aroused) => {
+            "Pony Painterly — heart pupils bright, gaze turning up, blush full and glossy, sparkles dancing"
+        }
+        (StyleLane::PonyPainterly, Expression::Ecstatic) => {
+            "Pony Painterly — TOROGAO: half-lidded upturned eyes, luminous heart pupils, open mouth, heavy blush, sparkles everywhere"
         }
     }
 }
@@ -187,6 +212,12 @@ pub struct HandsOnApp {
     hard: bool,
     /// Loop Studio state.
     studio: StudioState,
+    /// The open exercise, when the exercise screen is showing.
+    exercise: Option<Box<dyn Exercise>>,
+    /// Argument text shared by the exercise screen's verbs.
+    exercise_args: String,
+    /// Recent exercise narration lines.
+    exercise_log: Vec<String>,
     /// Wall-clock anchor for folding real time into fixed ticks.
     last_frame: Instant,
     /// App start: the Loop Studio playhead loops against this.
@@ -220,6 +251,9 @@ impl HandsOnApp {
             engine: FeedbackEngine::new(level.descriptor().host, cfg),
             hard: false,
             studio: StudioState::starter(),
+            exercise: None,
+            exercise_args: String::new(),
+            exercise_log: Vec::new(),
             last_frame: Instant::now(),
             started: Instant::now(),
             styled: false,
@@ -296,22 +330,49 @@ impl HandsOnApp {
                         .add_sized([ui.available_width(), 48.0], egui::Button::new(label))
                         .clicked()
                     {
-                        self.screen = match l.id {
-                            1 => Screen::P1,
-                            4 => Screen::P4,
-                            _ => Screen::Menu,
-                        };
+                        match l.id {
+                            1 => self.screen = Screen::P1,
+                            4 => self.screen = Screen::P4,
+                            id => {
+                                if let Some(ex) = open_exercise(LevelTrack::Playroom, id) {
+                                    self.exercise = Some(ex);
+                                    self.exercise_log.clear();
+                                    self.screen = Screen::Exercise;
+                                }
+                            }
+                        }
                     }
                 }
             });
         }
         ui.add_space(8.0);
-        ui.heading("The Study — Rust mastery (designed, not built)");
+        ui.heading("The Study — Rust mastery");
         for l in study_levels() {
-            ui.label(format!(
-                "S{} — {} · host {} · locked/design",
-                l.id, l.title, l.host.name
-            ));
+            ui.group(|ui| {
+                ui.horizontal(|ui| {
+                    ui.strong(format!("S{} — {}", l.id, l.title));
+                    if l.built {
+                        ui.label("▶ playable");
+                    } else {
+                        ui.weak("designed");
+                    }
+                });
+                ui.label(format!("host: {} — {}", l.host.name, l.host.sketch));
+                ui.weak(l.source_system);
+                if l.built
+                    && ui
+                        .add_sized(
+                            [ui.available_width(), 48.0],
+                            egui::Button::new("Sit the lesson"),
+                        )
+                        .clicked()
+                    && let Some(ex) = open_exercise(LevelTrack::Study, l.id)
+                {
+                    self.exercise = Some(ex);
+                    self.exercise_log.clear();
+                    self.screen = Screen::Exercise;
+                }
+            });
         }
     }
 
@@ -321,7 +382,7 @@ impl HandsOnApp {
         let host = self.engine.host();
         ui.label(format!("{} — {}", host.name, host.sketch));
         ui.label(format!("expression: {:?} · tick {}", s.expression, s.tick));
-        ui.weak(style_line(s.expression));
+        ui.weak(style_line(host.lane, s.expression));
         ui.add_space(4.0);
         ui.add(
             egui::ProgressBar::new((s.bottle / self.cfg.bottle_capacity).clamp(0.0, 1.0) as f32)
@@ -647,6 +708,68 @@ impl HandsOnApp {
             .request_repaint_after(std::time::Duration::from_millis(33));
     }
 
+    /// The shared exercise screen: any built level that is not
+    /// P1/P4 opens here — its text panel, its verbs as buttons,
+    /// one shared argument field. The exercise owns every rule;
+    /// this screen is only a terminal, like the TUI's loop.
+    fn exercise_ui(&mut self, ui: &mut egui::Ui) {
+        let Some(mut exercise) = self.exercise.take() else {
+            self.screen = Screen::Menu;
+            return;
+        };
+        let d = *exercise.descriptor();
+        let tag = match d.track {
+            LevelTrack::Playroom => format!("P{}", d.id),
+            LevelTrack::Study => format!("S{}", d.id),
+        };
+        self.header(ui, &format!("{tag} — {}", d.title));
+        ui.label(format!("host: {} — {}", d.host.name, d.host.sketch));
+        ui.weak(d.source_system);
+        ui.add_space(4.0);
+        ui.monospace(exercise.render());
+        ui.add_space(4.0);
+        ui.add(
+            egui::TextEdit::singleline(&mut self.exercise_args)
+                .hint_text("arguments for the verb (e.g. numbers, names)"),
+        );
+        let mut clicked: Option<&'static str> = None;
+        ui.horizontal_wrapped(|ui| {
+            for c in exercise.commands() {
+                let label = if c.args.is_empty() {
+                    c.label.to_string()
+                } else {
+                    format!("{} {}", c.label, c.args)
+                };
+                if ui
+                    .add_sized([170.0, 44.0], egui::Button::new(label))
+                    .clicked()
+                {
+                    clicked = Some(c.verb);
+                }
+            }
+        });
+        if let Some(verb) = clicked {
+            let args: Vec<&str> = self.exercise_args.split_whitespace().collect();
+            let out = exercise.apply(verb, &args);
+            self.exercise_log.push(out);
+            if self.exercise_log.len() > 6 {
+                self.exercise_log.remove(0);
+            }
+        }
+        for line in &self.exercise_log {
+            ui.label(format!("· {line}"));
+        }
+        if exercise.passed() {
+            ui.colored_label(
+                egui::Color32::from_rgb(0x7d, 0xe0, 0x8a),
+                "*** LEVEL COMPLETE ***",
+            );
+        }
+        self.exercise = Some(exercise);
+        ui.ctx()
+            .request_repaint_after(std::time::Duration::from_millis(33));
+    }
+
     /// Drive the screenshot plan (desktop metadata capture):
     /// menu first, then a played P1 session, then exit.
     fn shot_step(&mut self, ctx: &egui::Context) {
@@ -739,6 +862,7 @@ impl eframe::App for HandsOnApp {
                 Screen::Menu => self.menu_ui(ui),
                 Screen::P1 => self.p1_ui(ui),
                 Screen::P4 => self.p4_ui(ui),
+                Screen::Exercise => self.exercise_ui(ui),
             });
         });
         self.shot_step(ctx);
@@ -785,9 +909,27 @@ pub fn smoke() -> Result<String, String> {
     if !gate.passed {
         return Err("P4 smoke: starter track failed its own gate".to_string());
     }
+    // Every exercise the boundary opens must solve to a pass —
+    // the headless proof the menu's other playable entries are
+    // real levels, not listings.
+    let mut solved = 0usize;
+    for l in registry() {
+        if l.built
+            && let Some(mut ex) = open_exercise(l.track, l.id)
+        {
+            let _ = ex.solve();
+            if !ex.passed() {
+                return Err(format!(
+                    "exercise smoke: {:?} {} did not pass its scripted solution",
+                    l.track, l.id
+                ));
+            }
+            solved += 1;
+        }
+    }
     Ok(format!(
-        "smoke ok: P1 tick {} expression {:?} bottle {:.1} climaxes {} spills {} · twin-run identical · P4 gate PASS (hash {:016x}, {} frames)",
-        s.tick, s.expression, s.bottle, s.climax_count, s.spills, gate.hash_a, gate.frames
+        "smoke ok: P1 tick {} expression {:?} bottle {:.1} climaxes {} spills {} · twin-run identical · P4 gate PASS (hash {:016x}, {} frames) · {} exercises solved",
+        s.tick, s.expression, s.bottle, s.climax_count, s.spills, gate.hash_a, gate.frames, solved
     ))
 }
 
@@ -819,13 +961,16 @@ mod tests {
     }
 
     #[test]
-    fn registry_still_shows_two_built_levels() {
+    fn registry_shows_the_landed_built_set() {
+        // The completion ledger, app side: flips in the same
+        // commit that lands each level's engine.
         let built: Vec<u8> = playroom_levels()
             .iter()
             .filter(|l| l.built)
             .map(|l| l.id)
             .collect();
-        assert_eq!(built, vec![1, 4]);
+        assert_eq!(built, vec![1, 2, 4]);
+        assert!(study_levels().iter().all(|l| !l.built));
         assert_eq!(playroom_levels().len() + study_levels().len(), 17);
     }
 

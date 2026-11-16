@@ -27,6 +27,7 @@ use milking_core::affordance::Action;
 use milking_core::authoring::{Easing, Keyform, Track};
 use milking_core::sim::{Config, Hand, InputEvent, SensitivityProfile};
 
+use hands_on::exercise::{Exercise, open_exercise};
 use hands_on::feedback::FeedbackEngine;
 use hands_on::level::{
     Level, MilkingLevel, Track as LevelTrack, playroom_levels, registry, study_levels,
@@ -45,11 +46,15 @@ fn print_menu() {
             l.source_system
         );
     }
-    println!("-- The Study (Rust mastery lessons — designed, not built) --");
+    println!("-- The Study (Rust mastery lessons) --");
     for l in study_levels() {
         println!(
-            "  S{}. Lesson {}: {}  [locked/design]  host: {} — {}",
-            l.id, l.id, l.title, l.host.name, l.source_system
+            "  S{}. {}  [{}]  host: {} — {}",
+            l.id,
+            l.title,
+            if l.built { "playable" } else { "designed" },
+            l.host.name,
+            l.source_system
         );
     }
     println!("Pick a Playroom number (1..9), a Study lesson (S1..S8), or q.");
@@ -313,6 +318,49 @@ fn play_loop_studio(lines: &mut impl Iterator<Item = std::io::Result<String>>) {
     }
 }
 
+/// Play one built exercise behind the exercise boundary
+/// (SPEC §6.3): render the panel, forward verbs, repeat. The
+/// exercise owns every rule; this loop is only a terminal.
+fn play_exercise(
+    lines: &mut impl Iterator<Item = std::io::Result<String>>,
+    mut exercise: Box<dyn Exercise>,
+) {
+    let d = *exercise.descriptor();
+    println!(
+        "{} — hosted by {} ({})",
+        d.title, d.host.name, d.host.sketch
+    );
+    let verbs: Vec<String> = exercise
+        .commands()
+        .iter()
+        .map(|c| {
+            if c.args.is_empty() {
+                c.verb.to_string()
+            } else {
+                format!("{} {}", c.verb, c.args)
+            }
+        })
+        .collect();
+    println!("Commands: {} · menu/q to leave", verbs.join(" · "));
+    print!("{}", exercise.render());
+    while let Some(Ok(line)) = lines.next() {
+        let cmd = line.trim();
+        match cmd {
+            "q" | "menu" => return,
+            "" => {}
+            _ => {
+                let mut parts = cmd.split_whitespace();
+                let verb = parts.next().unwrap_or("");
+                let args: Vec<&str> = parts.collect();
+                println!("{}", exercise.apply(verb, &args));
+            }
+        }
+        print!("{}", exercise.render());
+        print!("> ");
+        let _ = std::io::stdout().flush();
+    }
+}
+
 /// Scripted headless session: proves the framework end-to-end
 /// with no terminal — menu, Level 1 on the ideal beat, the dial,
 /// a studio closure check, and a final state print.
@@ -379,6 +427,21 @@ fn demo() {
         fnv1a(&b),
         a == b
     );
+    // Every exercise the boundary opens must solve to a pass —
+    // the headless proof that each built level is playable as
+    // designed, not just listed.
+    for l in registry() {
+        if l.built
+            && let Some(mut ex) = open_exercise(l.track, l.id)
+        {
+            let _ = ex.solve();
+            let tag = match l.track {
+                LevelTrack::Playroom => format!("P{}", l.id),
+                LevelTrack::Study => format!("S{}", l.id),
+            };
+            println!("{tag} demo: exercise solve → passed: {}", ex.passed());
+        }
+    }
 }
 
 fn main() {
@@ -399,26 +462,36 @@ fn main() {
             }
             "2" | "3" | "5" | "6" | "7" | "8" | "9" => {
                 let id: u8 = line.trim().parse().unwrap_or(0);
-                if let Some(l) = playroom_levels().iter().find(|l| l.id == id) {
-                    println!(
-                        "Playroom P{} ({}) is designed, not built yet — see CURRICULUM.md. Host: {} ({}).",
-                        l.id, l.title, l.host.name, l.host.sketch
-                    );
+                match open_exercise(LevelTrack::Playroom, id) {
+                    Some(ex) => play_exercise(&mut lines, ex),
+                    None => {
+                        if let Some(l) = playroom_levels().iter().find(|l| l.id == id) {
+                            println!(
+                                "Playroom P{} ({}) is designed, not built yet — see CURRICULUM.md. Host: {} ({}).",
+                                l.id, l.title, l.host.name, l.host.sketch
+                            );
+                        }
+                    }
                 }
                 print_menu();
             }
             lesson if lesson.starts_with(['S', 's']) => {
                 let id: u8 = lesson[1..].parse().unwrap_or(0);
-                if let Some(l) = registry()
-                    .iter()
-                    .find(|l| l.track == LevelTrack::Study && l.id == id)
-                {
-                    println!(
-                        "Lesson S{} ({}) is codified but locked — designed, not built in this pass. See CURRICULUM.md's Study section. Host: {} ({}).",
-                        l.id, l.title, l.host.name, l.host.sketch
-                    );
-                } else {
-                    println!("unknown Lesson: {lesson}");
+                match open_exercise(LevelTrack::Study, id) {
+                    Some(ex) => play_exercise(&mut lines, ex),
+                    None => {
+                        if let Some(l) = registry()
+                            .iter()
+                            .find(|l| l.track == LevelTrack::Study && l.id == id)
+                        {
+                            println!(
+                                "Lesson S{} ({}) is codified but not built yet — designed only. See CURRICULUM.md's Study section. Host: {} ({}).",
+                                l.id, l.title, l.host.name, l.host.sketch
+                            );
+                        } else {
+                            println!("unknown Lesson: {lesson}");
+                        }
+                    }
                 }
                 print_menu();
             }

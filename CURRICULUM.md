@@ -191,7 +191,7 @@ a contract, exactly like the parameters it renders.
   profiles, keyform tracks) + `torogao-engine` (fixed-step
   evaluation) + `torogao-haptics` (readout clamp).
 
-### P2 — Fixed-Step Rhythm · host Sable · designed, not built
+### P2 — Fixed-Step Rhythm · host Sable · **BUILT**
 - **Source system:** Strobe's beat-sync — judgments made against
   a deterministic clock, not wall time.
 - **Host:** **Sable**, a night-drive DJ who lives on the beat

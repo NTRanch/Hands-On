@@ -1,15 +1,19 @@
 //! hands-on — the framework library (SPEC §6): the level
-//! registry and the shared feedback engine, shared by every
-//! front-end. The TUI binary (`src/main.rs`) is one front-end;
-//! the egui app (`hands-on-app/`) is another. All game logic
-//! lives here and in `milking-core`; front-ends only render
-//! and forward input.
+//! registry, the shared feedback engine, and the built levels'
+//! exercise engines, shared by every front-end. The TUI binary
+//! (`src/main.rs`) is one front-end; the egui app
+//! (`hands-on-app/`) is another. All game logic lives here and
+//! in `milking-core`; front-ends only render and forward input.
 //!
-//! Nothing in this library does I/O, reads a clock, or renders:
-//! front-ends fold their own wall-clock time into the core's
-//! fixed ticks and hand the engine timestamped events, exactly
-//! as the determinism contract (SPEC §4) requires.
+//! Nothing in this library does I/O, reads a clock, or renders
+//! to a device: front-ends fold their own wall-clock time into
+//! the core's fixed ticks and hand the engine timestamped
+//! events, exactly as the determinism contract (SPEC §4)
+//! requires. The exercise engines are deterministic state
+//! machines on their own logical clocks for the same reason.
 #![forbid(unsafe_code)]
 
+pub mod beat;
+pub mod exercise;
 pub mod feedback;
 pub mod level;
