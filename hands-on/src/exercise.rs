@@ -16,6 +16,7 @@
 use milking_core::sim::{Config, Hand, InputEvent};
 
 use crate::accumulator::Accumulator;
+use crate::aftercare::Aftercare;
 use crate::asyncborder::AsyncBorders;
 use crate::bake::SpriteBake;
 use crate::beat::BeatSync;
@@ -89,6 +90,7 @@ pub fn open_exercise(track: Track, id: u8) -> Option<Box<dyn Exercise>> {
         (Track::Study, 5) => Some(Box::new(BoundedQueues::new())),
         (Track::Study, 6) => Some(Box::new(AsyncBorders::new())),
         (Track::Study, 7) => Some(Box::new(TrackThePerformer::new())),
+        (Track::Study, 8) => Some(Box::new(Aftercare::new())),
         _ => None,
     }
 }
@@ -234,6 +236,7 @@ mod tests {
             (LevelTrack::Study, 5),
             (LevelTrack::Study, 6),
             (LevelTrack::Study, 7),
+            (LevelTrack::Study, 8),
         ] {
             let mut ex = open_exercise(track, id).expect("built level opens");
             assert!(!ex.passed(), "P{id} must not start passed");
@@ -244,7 +247,21 @@ mod tests {
     }
 
     #[test]
-    fn unbuilt_levels_do_not_open() {
-        assert!(open_exercise(LevelTrack::Study, 8).is_none());
+    fn every_registered_level_opens() {
+        // The completion state: nothing in the registry is
+        // designed-not-built any more. Every level opens
+        // through the exercise boundary except P1, which is
+        // the bespoke core loop both shells special-case.
+        for l in crate::level::registry() {
+            if l.track == crate::level::Track::Playroom && l.id == 1 {
+                continue;
+            }
+            assert!(
+                open_exercise(l.track, l.id).is_some(),
+                "{:?} {} must open",
+                l.track,
+                l.id
+            );
+        }
     }
 }

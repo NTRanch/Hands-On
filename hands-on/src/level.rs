@@ -554,7 +554,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
                 profile: june_profile(),
                 lane: StyleLane::PonyPainterly,
             },
-            built: false,
+            built: true,
         },
     ]
 }
@@ -636,6 +636,7 @@ mod tests {
                 (Track::Study, 5),
                 (Track::Study, 6),
                 (Track::Study, 7),
+                (Track::Study, 8),
             ]
         );
     }

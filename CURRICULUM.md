@@ -13,9 +13,9 @@ Playroom is complete. The framework (level registry +
 feedback engine) is built. The menu carries two tracks —
 the **Playroom** (P1–P9: play levels + the
 deterministic-animation levels in one sequence) and **the
-Study** (Rust mastery; S1–S7 built, S8 designed).
-Everything marked "designed" in this document is not
-built.**
+Study** (Rust mastery; all eight Lessons built — the
+Study is complete). Nothing in this document is
+designed-not-built any more.**
 
 **The cast of record is `CAST.md`** — one record per level (identity, palette, kink, sensitivity profile, and the Evaluation block the Owner rules on by playing); this curriculum owns the systems, CAST.md owns the girls.
 
@@ -338,7 +338,7 @@ a contract, exactly like the parameters it renders.
   the five-angle twin-run manifest gate. The GLB/render
   engine itself remains lumen's lane, flagged at delivery.
 
-## Track 2 — The Study (Rust mastery, codified — S1–S7 built; S8 designed)
+## Track 2 — The Study (Rust mastery, codified — **BUILT: all eight Lessons**)
 
 **You are summoned to the Study for a lesson.** The Study is
 where the house's Rust is taught: eight **Lessons**, S1..S8,
@@ -396,7 +396,7 @@ absent), never-type fallback (Lesson 2, error paths).
 | S5 Bounded Queues | ch. 10 traits, ch. 16 concurrency, ch. 19 patterns | Configure the haptics router: name every queue's bound, set the watchdog, rehearse the synchronous stop mid-stream | Mina receives only what the router lawfully emits — the fake readout *is* her state, clamped | `torogao-haptics` router + watchdog |
 | S6 Async Borders | ch. 17 async (async closures, 2024), ch. 14 Cargo/workspaces | Wire an MCP tool surface: schemas first, async only at the border, the core stays synchronous and deterministic | Sana answers tool calls in order; a schema lie makes her skip — visibly | MCP + A2A surfaces over the Torogao registry |
 | S7 Track the Performer | ch. 6 enums, ch. 19 patterns, let chains (2024) | Write the tracking state machine: states, transitions, calibration states; an unhandled transition is a pattern the compiler rejects | Odette's booth view is your state diagram, live; exhaustiveness reads as her composure | live mode tracking/interop (HOST-07) |
-| S8 Aftercare | ch. 11 testing, ch. 14 Cargo | The capstone: given the crate of Lessons 1–7, write the adversarial half of the gate suite — tests that think like the person who wants the terms broken | All five hosts attend; their combined feedback is the review board's verdict | the estate gate discipline itself |
+| S8 Aftercare | ch. 11 testing, ch. 14 Cargo | The capstone: given the crate of Lessons 1–7, write the adversarial half of the gate suite — tests that think like the person who wants the terms broken | June hosts the review board; the hosts' combined feedback is its verdict | the estate gate discipline itself |
 
 ### Chapter coverage (Rust Book → Lesson → Torogao use case)
 
