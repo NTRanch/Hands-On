@@ -387,7 +387,7 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
                 profile: vigil_profile(),
                 lane: StyleLane::HouseCel,
             },
-            built: false,
+            built: true,
         },
         LevelDescriptor {
             track: Track::Playroom,
@@ -624,6 +624,7 @@ mod tests {
                 (Track::Playroom, 2),
                 (Track::Playroom, 3),
                 (Track::Playroom, 4),
+                (Track::Playroom, 5),
             ]
         );
     }

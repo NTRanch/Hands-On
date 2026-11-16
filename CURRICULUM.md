@@ -8,11 +8,11 @@ deterministic tick as your inputs. Learn the system by playing
 it; then go read the Rust module it twins, and you will already
 know what the module *does* because you have felt its numbers.
 
-**Build status: Levels P1–P4 are built and playable. The
+**Build status: Levels P1–P5 are built and playable. The
 framework (level registry + feedback engine) is built. The
 menu carries two tracks — the **Playroom** (P1–P9: play
 levels + the deterministic-animation levels in one sequence;
-P5–P9 designed) and **the Study** (Rust mastery; all eight
+P6–P9 designed) and **the Study** (Rust mastery; all eight
 Lessons designed). Everything marked "designed" in this
 document is not built.**
 
@@ -252,7 +252,7 @@ a contract, exactly like the parameters it renders.
 - **Twins:** `milking-core::authoring` ↔ Lumen rig parameter
   space.
 
-### P5 — Router's Gate · host Vigil · designed, not built
+### P5 — Router's Gate · host Vigil · **BUILT**
 - **Source system:** the torogao-haptics safety contract —
   ceiling clamp, heartbeat watchdog, synchronous stop, no resume
   on reconnect.

@@ -17,5 +17,6 @@ pub mod beat;
 pub mod exercise;
 pub mod feedback;
 pub mod level;
+pub mod router;
 pub mod stage;
 pub mod studio;
