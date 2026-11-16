@@ -297,3 +297,91 @@ feedback on each level's host girl:
   (events included) — see Amendment 1 note; the gate that caught
   the jump is `state_machine_cannot_skip_states`, which observes
   tick-by-tick through a full session and its descent.
+
+## Completion record — 2026-11-15 (Owner commission D-1533)
+
+The designed-not-built curriculum is built. All seventeen
+levels are playable in both shells; CURRICULUM.md flipped
+level by level in the same commits as the code, and never
+ahead of the gates. Seventeen local commits on
+`local/hands-on-completion-20261115` from 7b9d25d; nothing
+pushed, nothing uploaded — delivery artifacts only, per the
+commission.
+
+| Level | Built as | Commit |
+|---|---|---|
+| P2 Fixed-Step Rhythm (Sable) | `beat.rs` — tick-grid judgments vs the core's windows; frame-perfect vs tick-perfect rounds; haptics envelope | b82efa0 |
+| P3 Stage Systems (Vega) | `stage.rs` — order/declare the club scene's systems; stale reads, undeclared touches, aliased queries as faults; 240 clean steps under rising load | c6365bd |
+| P4 Loop Studio, completed (Mireille) | `studio.rs` — the slice's gate becomes brief 1 of 3 (closure+twin; called tempo; high peak), one shared `evaluate()` in both shells | 0215588 |
+| P5 Router's Gate (Vigil) | `router.rs` — ache's real contract shape: pure `decide()`, ceiling 20, 5 s watchdog, synchronous stop, no resume; three cue-sheet shifts graded against brief ceilings | faf2dcc |
+| P6 Format Border (Petra) | `border.rs` — 12-construct moc3 V3_0 manifest (6 EXACT / 2 LOSSY / 4 NO-MAP), graded loss report, typed border refusal, the eye rule carried | 8a737cf |
+| P7 Sprite & GIF Bake (Wren) | `bake.rs` — closure across the bake, 24-frame budget, peak survival ≥ 0.92, twin-run hash; reduced pupil detail refused | 37d9e00 |
+| P8 Funscript Timeline (Noor) | `funscript.rs` — curve sampled to funscript JSON, emitted through P5's actual Router/decide(); authored peak 100 lawfully emits at 60 under the brief's ceiling 12, clamps reported | f8850f9 |
+| P9 The Third Dimension (Ines) | `dimension.rs` — the codified exercise only, per its own terms: GLB export record, House Cel toon contract (typed refusals), five-angle twin-run manifest gate | 40fc2d4 |
+| S1 Own the Puppet (Alba) | `puppet.rs` — arrange the parser's ownership; E0502 staged as the sitting stopping safely | b8bcbd2 |
+| S2 Fail Closed (Ruth) | `failclosed.rs` — six doctored headers, exact error variants, error budget | a76e917 |
+| S3 The Accumulator (Cleo) | `accumulator.rs` — three candidate accumulators over 600 jittered frames; only integer @16 667 µs matches the contract (599 steps, 16 367 µs remainder) | e0ce762 |
+| S4 Hold the Frame (Yara) | `frame.rs` — resource lifecycle in dependency order; the one unsafe bind, fenced, bounded, single-use (modelled — the crate forbids real unsafe) | fa0f387 |
+| S5 Bounded Queues (Mina) | `queues.rs` — every bound named in advance (burst/cap/chain rules), stream, synchronous-stop rehearsal | 57da1f6 |
+| S6 Async Borders (Sana) | `asyncborder.rs` — judge/repair an MCP tool surface: schemas first, async only at the border | 6631085 |
+| S7 Track the Performer (Odette) | `tracking.rs` — the exhaustive 8-pair transition table; occlusion ≠ signal loss | a392bfe |
+| S8 Aftercare (June) | `aftercare.rs` — write the gate suite's adversarial half: four attacks on four named contracts | 37ef755 |
+
+One repair rides along (e093634): the committed tree could
+not compile for Android at all — `android-activity 0.6` had
+no backend feature selected anywhere in the feature tree.
+The manifest crate now selects `native-activity`, the
+edition-2024 `#[unsafe(no_mangle)]` form is used, and the
+app crate's `forbid(unsafe_code)` became a documented
+`deny` with the one named exception on `android_main`. The
+v0.1.0 APK predates the lockfile state that exposed this.
+
+### Final gates (this tree, nightly-2026-09-25)
+
+- `cargo test --workspace`: **125 passed, 0 failed** (the
+  42-test v0.1.0 baseline grew monotonically: 55 → 62 → 67 →
+  75 → 80 → 87 → 91 → 97 → 100 → 104 → 108 → 112 → 116 →
+  119 → 122 → 125). The registry-wide gate now asserts
+  every opened exercise solves to a pass, and every
+  registered level opens (P1 via its bespoke path).
+- `cargo clippy --workspace --all-targets -- -D warnings`:
+  clean. `cargo ndk clippy` (aarch64-linux-android, app
+  crate): clean. `cargo fmt --check`: clean.
+- Theodolite (bacon-ls bridge): 0 error diagnostics on
+  every touched Rust file at every level, each verified
+  with a planted-E0308 control that was caught and
+  reverted.
+- Smoke on the final builds: the TUI menu lists all 17
+  levels **[playable]**; `hands-on --demo` exits 0 with all
+  16 exercise solves passing; `hands-on-app --smoke` exits
+  0 — "16 exercises solved", P4 gate PASS with the same
+  twin-run hash as the 2026-10-26 record
+  (`88dd763631bc07f9`). No emulator was available on the
+  host; the APK itself is the same code the desktop smoke
+  exercises, packaged by the route below.
+
+### Deliverables (primo `~/.local/share/pax/hands-on-completion-20261115/`)
+
+- `hands-on-debug.apk` (6 791 696 bytes, Gradle-free
+  packaging route, debug-signed as the route specifies) —
+  sha256 `e34515b5304e4563904a5472ef5e099f11ec2c284bf89cc09c576ce6a0e75289`
+- `hands-on-app-linux-x86_64` (release) —
+  sha256 `123834104cc0df9454949da8398602cea4157f78d944f170dca5ae912d2d02a3`
+- `hands-on-tui-linux-x86_64` (release) —
+  sha256 `5b275a4f099159560eec43e053b71a85c3176b541ebdf3e2cd0c984228575c20`
+- `SHA256SUMS`, `smoke-app.txt`, `smoke-tui-demo.txt` alongside.
+
+### Flagged sub-deliverables (not built, by the commission's boundaries)
+
+- **Host art & expression media for the twelve new levels**
+  (P2–P9 hosts beyond the text style lines, and the eight
+  Study hosts): every level ships its systems, hooks, and
+  the text style-line grammar; no portraits, sprites, or
+  animation media were generated — that is a media-lane
+  commission, not this one.
+- **P9's GLB/render engine**: the level is codified by
+  design ("no engine work in this pass"); the real GLB
+  emitter and renderer remain lumen's lane.
+- **S4's unsafe block is modelled, not real**: the crate
+  forbids unsafe code; the lesson teaches the fence/bound/
+  justify discipline as data.

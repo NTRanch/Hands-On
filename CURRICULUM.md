@@ -473,5 +473,5 @@ lane and the eye rule do not.
 4. `hands-on/src/feedback.rs` — where exercise events become
    her responses, and where the fake-haptics readout clamps.
 5. `hands-on/src/level.rs` — the registry: seventeen levels
-   across two tracks, five hosts. The whole curriculum is a
+   across two tracks, seventeen hosts. The whole curriculum is a
    data table.
