@@ -17,7 +17,11 @@ hands-on = { path = "../hands-on" }
 milking-core = { path = "../milking-core" }
 
 [target.'cfg(target_os = "android")'.dependencies]
-android-activity = "0.6"
+# The activity backend must be selected by the final crate:
+# with no feature enabled, android-activity refuses to compile
+# (its activity_impl module exists only behind one of the two
+# backend features). eframe/winit run the NativeActivity route.
+android-activity = { version = "0.6", features = ["native-activity"] }
 
 # Screenshot export for store metadata (desktop runs only).
 [target.'cfg(not(target_os = "android"))'.dependencies]

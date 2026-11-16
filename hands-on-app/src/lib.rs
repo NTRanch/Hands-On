@@ -17,7 +17,14 @@
 //! [`hands_on::exercise::Exercise`] engines the TUI drives —
 //! and a level whose engine has not landed is labelled
 //! designed-not-built, honestly.
-#![forbid(unsafe_code)]
+//!
+//! `deny`, not `forbid`, for one named reason: the Android
+//! entry point below must export `android_main` with
+//! `#[unsafe(no_mangle)]` (edition 2024), and the unsafe_code
+//! lint at `forbid` admits no local exception. The exception
+//! is that one function, carrying its own `#[allow]`; every
+//! other unsafe use in this crate still fails the build.
+#![deny(unsafe_code)]
 
 use std::time::Instant;
 
@@ -794,9 +801,9 @@ impl HandsOnApp {
                 })
                 .collect()
         });
-        for image in shots {
+        for _image in shots {
             #[cfg(not(target_os = "android"))]
-            self.save_shot(&image);
+            self.save_shot(&_image);
             if self.shot_stage == 0 {
                 // Move to P1 and play a few on-beat squeezes so the
                 // screenshot shows a live session, not an empty room.
@@ -936,7 +943,8 @@ pub fn smoke() -> Result<String, String> {
 /// Android entry point: the activity hands us the app handle
 /// and we run the same native shell as the desktop binary.
 #[cfg(target_os = "android")]
-#[no_mangle]
+#[allow(unsafe_code)] // the crate's one named exception: the exported entry symbol
+#[unsafe(no_mangle)]
 fn android_main(app: android_activity::AndroidApp) {
     let options = eframe::NativeOptions {
         android_app: Some(app),
