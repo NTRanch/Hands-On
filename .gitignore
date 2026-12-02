@@ -7,3 +7,7 @@ book/dist/
 # Python scratch from the trial tooling
 __pycache__/
 *.pyc
+
+# Nix flake build outputs
+result
+.direnv/
