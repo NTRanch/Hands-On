@@ -23,7 +23,10 @@ Seventeen levels, seventeen hosts — `CAST.md` is the cast of
 record. Level P1 and the P4 Loop Studio slice are playable;
 everything else is designed and awaiting its build.
 
-## Play
+<div align="center">
+
+<details>
+<summary><strong>Play</strong></summary>
 
 ```sh
 cargo build --release
@@ -34,7 +37,10 @@ cargo build --release
 Or open `game.html` in a browser — Level 1's visual prototype,
 no build step, no assets.
 
-## Read
+</details>
+
+<details>
+<summary><strong>Read</strong></summary>
 
 - `SPEC.md` — the behavioral design spec.
 - `CURRICULUM.md` — the level designs and setup routes.
@@ -46,7 +52,10 @@ no build step, no assets.
 - `code-intel/` — a SCIP index of the Rust workspace.
 - `skills/` — the lane's working skills for agents.
 
-## Layout
+</details>
+
+<details>
+<summary><strong>Layout</strong></summary>
 
 - `milking-core/` — the deterministic fixed-step core:
   simulation, reaction profiles, the expression ladder,
@@ -57,6 +66,13 @@ no build step, no assets.
 - `codeanim-trial/` — the deterministic code-animation trial
   record: scripts, parameters, hashes, contact evidence.
 
-## License
+</details>
+
+<details>
+<summary><strong>License</strong></summary>
 
 BSD 2-Clause. See `LICENSE` and `NOTICE`.
+
+</details>
+
+</div>
