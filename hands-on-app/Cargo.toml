@@ -1,6 +1,6 @@
 [package]
 name = "hands-on-app"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 description = "hands-on-app: the touch-first egui front-end for Hands-On (IDEA-0093). Renders the playable levels (P1 First Milking, the P4 Loop Studio slice) from the platform-free milking-core simulation; the TUI in ../hands-on stays the desktop terminal front-end. Targets desktop and Android from the same crate."
 license = "BSD-2-Clause"

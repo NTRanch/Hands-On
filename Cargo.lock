@@ -1481,14 +1481,14 @@ dependencies = [
 
 [[package]]
 name = "hands-on"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "milking-core",
 ]
 
 [[package]]
 name = "hands-on-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "android-activity",
  "eframe",
@@ -1964,7 +1964,7 @@ dependencies = [
 
 [[package]]
 name = "milking-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "miniz_oxide"
