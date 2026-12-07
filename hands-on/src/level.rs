@@ -62,7 +62,7 @@ pub trait Level {
     fn descriptor(&self) -> &LevelDescriptor;
 }
 
-/// Mireille's profile (P4's host, and the Study's renderer lesson).
+/// Mireille's profile (P4's host).
 fn mireille_profile() -> SensitivityProfile {
     SensitivityProfile {
         gain: 1.4,
@@ -73,7 +73,7 @@ fn mireille_profile() -> SensitivityProfile {
     }
 }
 
-/// Vigil's profile (P5/P6's host, and the Study's safety lessons).
+/// Vigil's profile (P5's host).
 fn vigil_profile() -> SensitivityProfile {
     SensitivityProfile {
         gain: 0.9,
@@ -81,6 +81,150 @@ fn vigil_profile() -> SensitivityProfile {
         reservoir_capacity: 260.0,
         reservoir_rate: 0.6,
         refractory_ticks: 360,
+    }
+}
+
+/// Petra's profile (P6's host; CAST sketch, Owner-approved
+/// 2026-12-07 — see the cast review pack).
+fn petra_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 1.0,
+        threshold: 88.0,
+        reservoir_capacity: 150.0,
+        reservoir_rate: 0.35,
+        refractory_ticks: 420,
+    }
+}
+
+/// Wren's profile (P7's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn wren_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 2.2,
+        threshold: 55.0,
+        reservoir_capacity: 220.0,
+        reservoir_rate: 0.8,
+        refractory_ticks: 180,
+    }
+}
+
+/// Noor's profile (P8's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn noor_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 1.0,
+        threshold: 70.0,
+        reservoir_capacity: 340.0,
+        reservoir_rate: 0.5,
+        refractory_ticks: 300,
+    }
+}
+
+/// Ines's profile (P9's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn ines_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 0.5,
+        threshold: 95.0,
+        reservoir_capacity: 480.0,
+        reservoir_rate: 0.85,
+        refractory_ticks: 480,
+    }
+}
+
+/// Alba's profile (S1's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn alba_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 1.8,
+        threshold: 68.0,
+        reservoir_capacity: 160.0,
+        reservoir_rate: 0.4,
+        refractory_ticks: 200,
+    }
+}
+
+/// Ruth's profile (S2's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn ruth_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 0.4,
+        threshold: 99.0,
+        reservoir_capacity: 220.0,
+        reservoir_rate: 0.15,
+        refractory_ticks: 600,
+    }
+}
+
+/// Cleo's profile (S3's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn cleo_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 1.0,
+        threshold: 70.0,
+        reservoir_capacity: 220.0,
+        reservoir_rate: 0.55,
+        refractory_ticks: 240,
+    }
+}
+
+/// Yara's profile (S4's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn yara_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 1.0,
+        threshold: 78.0,
+        reservoir_capacity: 240.0,
+        reservoir_rate: 0.5,
+        refractory_ticks: 360,
+    }
+}
+
+/// Mina's profile (S5's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn mina_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 1.2,
+        threshold: 90.0,
+        reservoir_capacity: 120.0,
+        reservoir_rate: 0.55,
+        refractory_ticks: 540,
+    }
+}
+
+/// Sana's profile (S6's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn sana_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 1.6,
+        threshold: 68.0,
+        reservoir_capacity: 220.0,
+        reservoir_rate: 0.55,
+        refractory_ticks: 300,
+    }
+}
+
+/// Odette's profile (S7's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn odette_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 1.3,
+        threshold: 72.0,
+        reservoir_capacity: 220.0,
+        reservoir_rate: 0.55,
+        refractory_ticks: 360,
+    }
+}
+
+/// June's profile (S8's host; CAST sketch, Owner-approved
+/// 2026-12-07).
+fn june_profile() -> SensitivityProfile {
+    SensitivityProfile {
+        gain: 0.6,
+        threshold: 92.0,
+        reservoir_capacity: 380.0,
+        reservoir_rate: 0.7,
+        refractory_ticks: 600,
     }
 }
 
@@ -124,8 +268,9 @@ impl Level for MilkingLevel {
 
 /// The Playroom track: one sequence, P1..P9 — play levels first,
 /// then the deterministic-animation levels (the animation strand
-/// folded in by Amendment 8). Hosts repeat across levels; a host
-/// always carries the same profile wherever she appears.
+/// folded in by Amendment 8). Each level is hosted by its CAST.md
+/// host of record (wired 2026-12-07, tranche T2); a host always
+/// carries the same profile wherever she appears.
 #[must_use]
 pub fn playroom_levels() -> Vec<LevelDescriptor> {
     vec![
@@ -184,9 +329,9 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
             title: "Format Border — moc3 V3_0 Export & the Loss Report",
             source_system: "Lumen moc3 exporter: EXACT / LOSSY / NO-MAP mapping classes",
             host: HostGirl {
-                name: "Vigil",
-                sketch: "border inspector of formats; nothing crosses without a class",
-                profile: vigil_profile(),
+                name: "Petra",
+                sketch: "border inspector of formats; nothing crosses without a class — correctness warms her slowly, sloppiness not at all",
+                profile: petra_profile(),
             },
             built: false,
         },
@@ -196,9 +341,9 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
             title: "Sprite & GIF Bake — Frames That Loop",
             source_system: "Lumen sprite baker: frame selection, closure across the bake",
             host: HostGirl {
-                name: "Sable",
-                sketch: "gif-loop obsessive; counts frames the way she counts beats",
-                profile: SensitivityProfile::high(),
+                name: "Wren",
+                sketch: "frame tender of the bakehouse-darkroom; heats fast, and the level keeps holding her at the edge anyway",
+                profile: wren_profile(),
             },
             built: false,
         },
@@ -208,9 +353,9 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
             title: "Funscript Timeline — Motion Becomes Touch",
             source_system: "Lumen funscript writer · torogao-haptics player",
             host: HostGirl {
-                name: "Vega",
-                sketch: "runs the booth where motion curves leave as haptic tracks",
-                profile: SensitivityProfile::low(),
+                name: "Noor",
+                sketch: "the booth's timeline percussionist; turns motion curves into touch — steady, deep, no shortcuts",
+                profile: noor_profile(),
             },
             built: false,
         },
@@ -220,9 +365,9 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
             title: "The Third Dimension — GLB & Renders of the 3D",
             source_system: "Lumen 3D route: GLB export, deterministic renders (DESIGNED ONLY)",
             host: HostGirl {
-                name: "Mireille",
-                sketch: "animator again, this time with a camera that orbits",
-                profile: mireille_profile(),
+                name: "Ines",
+                sketch: "a sculptor's model who holds poses for the orbiting camera; a long posed build, a still recovery",
+                profile: ines_profile(),
             },
             built: false,
         },
@@ -234,34 +379,50 @@ pub fn playroom_levels() -> Vec<LevelDescriptor> {
 /// menu as locked/designed. NONE are built in this pass — the
 /// designs, chapter maps, and Torogao use cases live in
 /// CURRICULUM.md. The framing: you are summoned to the Study for
-/// a lesson; the compiler corrects you at the desk. Hosts are
-/// the Playroom girls; each lesson's feedback reuses her profile.
+/// a lesson; the compiler corrects you at the desk. Each lesson
+/// is hosted by its CAST.md host of record (wired 2026-12-07,
+/// tranche T2); each lesson's feedback runs on her profile.
 #[must_use]
 pub fn study_levels() -> Vec<LevelDescriptor> {
-    let betsy = HostGirl {
-        name: "Betsy",
-        sketch: "hosts the parsing lesson in the Study: patient with first ownership mistakes",
-        profile: SensitivityProfile::default(),
+    let alba = HostGirl {
+        name: "Alba",
+        sketch: "the Study's puppet-keeper; tends the jointed puppet the parsing lessons are practiced on — she responds more than she stores",
+        profile: alba_profile(),
     };
-    let sable = HostGirl {
-        name: "Sable",
-        sketch: "hosts the timing & async lessons in the Study: lives on the grid",
-        profile: SensitivityProfile::high(),
+    let ruth = HostGirl {
+        name: "Ruth",
+        sketch: "the Study's terms-keeper; drafts the contracts the desk runs on — almost nothing stores except exact correctness, filed clause by clause",
+        profile: ruth_profile(),
     };
-    let mireille = HostGirl {
-        name: "Mireille",
-        sketch: "hosts the renderer lesson in the Study: frames resources like film",
-        profile: mireille_profile(),
+    let cleo = HostGirl {
+        name: "Cleo",
+        sketch: "the Study's timekeeper; keeps the tick the whole house runs on — off-beat stimulation simply does not store",
+        profile: cleo_profile(),
     };
-    let vega = HostGirl {
-        name: "Vega",
-        sketch: "hosts the live-tracking lesson in the Study: runs the booth",
-        profile: SensitivityProfile::low(),
+    let yara = HostGirl {
+        name: "Yara",
+        sketch: "the Study's frame-keeper; carries the gilt frame — the render target — and every resource in it, in protocol order",
+        profile: yara_profile(),
     };
-    let vigil = HostGirl {
-        name: "Vigil",
-        sketch: "hosts the safety-critical lessons in the Study: exacting",
-        profile: vigil_profile(),
+    let mina = HostGirl {
+        name: "Mina",
+        sketch: "queue mistress of the Study's router annex; her reservoir is bounded hard, insisted on — unbounded storage is how routers and girls both get hurt",
+        profile: mina_profile(),
+    };
+    let sana = HostGirl {
+        name: "Sana",
+        sketch: "the Study's correspondence keeper; every request crosses her desk — a reservoir that fills per well-formed request, and malformed ones store nothing",
+        profile: sana_profile(),
+    };
+    let odette = HostGirl {
+        name: "Odette",
+        sketch: "the watcher in the booth; tracks the performer through the glass and calls every state",
+        profile: odette_profile(),
+    };
+    let june = HostGirl {
+        name: "June",
+        sketch: "the Study's aftercare keeper, in whose room every sitting ends; she is, by design, the descent",
+        profile: june_profile(),
     };
     vec![
         LevelDescriptor {
@@ -269,7 +430,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
             id: 1,
             title: "Own the Puppet — Ownership, Borrowing, Lifetimes",
             source_system: "Rust Book ch. 4, 5, 6, 10 · torogao-format parsing",
-            host: betsy,
+            host: alba,
             built: false,
         },
         LevelDescriptor {
@@ -277,7 +438,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
             id: 2,
             title: "Fail Closed — Typed Errors & Contracts",
             source_system: "Rust Book ch. 9, 10 · moc3 importer/exporter gates",
-            host: vigil,
+            host: ruth,
             built: false,
         },
         LevelDescriptor {
@@ -285,7 +446,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
             id: 3,
             title: "The Accumulator — Fixed-Step Engine Arithmetic",
             source_system: "Rust Book ch. 3, 13 · torogao-engine fixed step",
-            host: sable,
+            host: cleo,
             built: false,
         },
         LevelDescriptor {
@@ -293,7 +454,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
             id: 4,
             title: "Hold the Frame — Renderer Resource Ownership",
             source_system: "Rust Book ch. 15, 16 · winit/wgpu/egui renderer",
-            host: mireille,
+            host: yara,
             built: false,
         },
         LevelDescriptor {
@@ -301,7 +462,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
             id: 5,
             title: "Bounded Queues — The Haptics Router",
             source_system: "Rust Book ch. 10, 16, 19 · torogao-haptics router",
-            host: vigil,
+            host: mina,
             built: false,
         },
         LevelDescriptor {
@@ -309,7 +470,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
             id: 6,
             title: "Async Borders — MCP + A2A Surfaces",
             source_system: "Rust Book ch. 17 · MCP/A2A schema discipline",
-            host: sable,
+            host: sana,
             built: false,
         },
         LevelDescriptor {
@@ -317,7 +478,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
             id: 7,
             title: "Track the Performer — State Machines & Calibration",
             source_system: "Rust Book ch. 6, 19 · live mode tracking/interop",
-            host: vega,
+            host: odette,
             built: false,
         },
         LevelDescriptor {
@@ -325,7 +486,7 @@ pub fn study_levels() -> Vec<LevelDescriptor> {
             id: 8,
             title: "Aftercare — Tests, Review & the Gate Suite",
             source_system: "Rust Book ch. 11 · the capstone: verification after the intensity",
-            host: vigil,
+            host: june,
             built: false,
         },
     ]
@@ -367,6 +528,54 @@ mod tests {
             study[7].title, "Aftercare — Tests, Review & the Gate Suite",
             "S8 stays the Aftercare capstone"
         );
+        assert_eq!(study[7].host.name, "June", "S8 is June's room");
+    }
+
+    #[test]
+    fn each_study_host_has_one_consistent_distinct_profile() {
+        // The Study's eight hosts are distinct girls (CAST.md);
+        // the invariant is one profile per host, distinct per
+        // host — the Study twin of the Playroom invariant.
+        let study = study_levels();
+        let mut hosts: Vec<(&str, SensitivityProfile)> = Vec::new();
+        for l in &study {
+            if let Some((_, p)) = hosts.iter().find(|(n, _)| *n == l.host.name) {
+                assert_eq!(*p, l.host.profile, "{} changed profile", l.host.name);
+            } else {
+                assert!(
+                    hosts.iter().all(|(_, p)| *p != l.host.profile),
+                    "{}'s profile collides with another host's",
+                    l.host.name
+                );
+                hosts.push((l.host.name, l.host.profile));
+            }
+        }
+        assert_eq!(hosts.len(), 8);
+    }
+
+    #[test]
+    fn registry_hosts_match_cast_with_all_profiles_distinct() {
+        // CAST.md parity at the value level (tranche T2): all 17
+        // registry hosts are distinct girls and no two profiles
+        // in the registry are equal.
+        let reg = registry();
+        let mut names: Vec<&str> = Vec::new();
+        let mut profiles: Vec<SensitivityProfile> = Vec::new();
+        for l in &reg {
+            assert!(
+                !names.contains(&l.host.name),
+                "{} hosts more than one level",
+                l.host.name
+            );
+            assert!(
+                !profiles.contains(&l.host.profile),
+                "{}'s profile collides with another host's",
+                l.host.name
+            );
+            names.push(l.host.name);
+            profiles.push(l.host.profile);
+        }
+        assert_eq!(names.len(), 17);
     }
 
     #[test]
@@ -392,7 +601,7 @@ mod tests {
                 hosts.push((l.host.name, l.host.profile));
             }
         }
-        assert_eq!(hosts.len(), 5);
+        assert_eq!(hosts.len(), 9);
     }
 
     #[test]
